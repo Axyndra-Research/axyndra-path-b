@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+checkpoints/
+exports/
+hf_cache/
+data/*.jsonl
+data/eval_suites/*.jsonl
+*.safetensors
+*.pt
+*.gguf
+*.log
+.env

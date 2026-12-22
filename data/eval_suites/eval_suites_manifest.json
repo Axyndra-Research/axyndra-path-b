@@ -1,0 +1,43 @@
+{
+  "created_utc": "2026-12-22T19:11:32Z",
+  "files_sha256": {
+    "math500_all.json": "8fdf45ff9daaa0c51cfb464195928d3db0996879e557a77b5384dfc89a473b2a",
+    "math500_dev_l35.json": "9e372ff1d331a8803e13c96956e34b13d216db615f84745b568d02b633934b85",
+    "aime2024.json": "3753127de3702af6b0a18c1681e6a696fae0d6e64912981e192902e6b441d028",
+    "amc2023.json": "0d651a590049c453457963aeb502e6733fc373605fd61894ba182e69ccf828e7",
+    "gsm8k_dev.json": "3055ce3fdfa3aa3620d4b1f41bd61a7f1265d81054b0f80d4d5ece4ebf7246ec",
+    "mbpp_dev.json": "3b4e23452e6ac0a341104198b6983f1bb70c1619c9e0302d1e5dbef941be8971",
+    "humaneval_dev.json": "c561afc155e2e0859154ce967ae1a46394504e5407f50de8372d6e45faabb6f4"
+  },
+  "registry_summary": {
+    "ngram_size": 13,
+    "blocked_ids": 3197,
+    "blocked_texts": 3158,
+    "blocked_ngrams": 115611,
+    "sources": {
+      "manifest:confirmation_items": 1609,
+      "manifest:dev_items": 131,
+      "MATH-500": 500,
+      "AIME-2024": 30,
+      "AIME-2025": 15,
+      "AMC-2023": 40,
+      "GSM8K-dev": 50,
+      "MBPP-test": 257,
+      "MBPP-full-test": 500,
+      "HumanEval": 164
+    }
+  },
+  "counts": {
+    "math500_all": 500,
+    "math500_dev_l35": 30,
+    "aime2024": 30,
+    "amc2023": 40,
+    "gsm8k_dev": 50,
+    "mbpp_dev": 25,
+    "humaneval_dev": 35
+  },
+  "sources": {
+    "aime2024": "HuggingFaceH4/aime_2024::train",
+    "amc2023": "math-ai/amc23::test"
+  }
+}

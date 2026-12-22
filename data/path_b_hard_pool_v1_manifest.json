@@ -1,0 +1,39 @@
+{
+  "created_utc": "2026-12-22T19:11:47Z",
+  "pool_path": "C:\\Users\\chris\\Desktop\\Axyndra Research\\axyndra-path-b\\data\\path_b_hard_pool_v1.jsonl",
+  "pool_sha256": "b94412d8f023984b9a9f25f660acf4e517b096e2580c618edb8c84960a0edde4",
+  "total_tasks": 21485,
+  "domain_counts": {
+    "gsm8k_hard": 3269,
+    "math_l35": 4674,
+    "python_code": 758,
+    "symbolic_logic": 284,
+    "hard_math": 10000,
+    "algo_code": 2500
+  },
+  "numina_source": "AI-MO/NuminaMath-1.5",
+  "code_source": "newfacade/LeetCodeDataset",
+  "dropped_contaminated": {
+    "ngram_overlap": 160
+  },
+  "dropped_duplicates": 39,
+  "overlap_count_after_filter": 0,
+  "registry_summary": {
+    "ngram_size": 13,
+    "blocked_ids": 3197,
+    "blocked_texts": 3158,
+    "blocked_ngrams": 115611,
+    "sources": {
+      "manifest:confirmation_items": 1609,
+      "manifest:dev_items": 131,
+      "MATH-500": 500,
+      "AIME-2024": 30,
+      "AIME-2025": 15,
+      "AMC-2023": 40,
+      "GSM8K-dev": 50,
+      "MBPP-test": 257,
+      "MBPP-full-test": 500,
+      "HumanEval": 164
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "base_model": "Qwen/Qwen3-4B",
+  "sft_model": "exports/Axyndra-4B-R1-SFT",
+  "base_wt2_ppl": 17.947,
+  "sft_wt2_ppl": 14.2203,
+  "delta_ppl": -3.7267,
+  "n_tokens": 16368,
+  "elapsed_sec": 22.72
+}

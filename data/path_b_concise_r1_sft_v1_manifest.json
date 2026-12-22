@@ -1,0 +1,45 @@
+{
+  "created_utc": "2026-12-22T19:37:47Z",
+  "elapsed_sec": 365.4,
+  "corpus_path": "C:\\Users\\chris\\Desktop\\Axyndra Research\\axyndra-path-b\\data\\path_b_concise_r1_sft_v1.jsonl",
+  "corpus_sha256": "a67652f5e601ec5b7afa3799968b6433f0085d2dd31cbf32adf74b2316cc0085",
+  "total_rows": 5576,
+  "domain_counts": {
+    "math_r1": 3273,
+    "science_r1": 2000,
+    "code_r1": 303
+  },
+  "token_stats": {
+    "min": 252,
+    "p50": 1189,
+    "p90": 1858,
+    "max": 2085,
+    "mean": 1219.2
+  },
+  "math_contam_dropped": {
+    "ngram_overlap": 251,
+    "exact_normalized": 5
+  },
+  "mot_contam_dropped": {},
+  "overlap_count_after_filter": 0,
+  "registry_summary": {
+    "ngram_size": 13,
+    "blocked_ids": 2910,
+    "blocked_texts": 3030,
+    "blocked_ngrams": 107232,
+    "sources": {
+      "manifest:confirmation_items": 1609,
+      "manifest:dev_items": 131,
+      "suite:aime2024": 30,
+      "suite:amc2023": 40,
+      "suite:gsm8k_dev": 50,
+      "suite:humaneval_dev": 35,
+      "suite:math500_all": 500,
+      "suite:math500_dev_l35": 30,
+      "suite:mbpp_dev": 25,
+      "AIME-2025": 15,
+      "MBPP-sanitized-test": 257,
+      "MBPP-full-test": 500
+    }
+  }
+}

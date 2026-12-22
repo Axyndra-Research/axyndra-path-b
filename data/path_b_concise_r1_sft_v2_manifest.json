@@ -1,0 +1,23 @@
+{
+  "created_utc": "2026-12-22T19:39:48Z",
+  "elapsed_sec": 89.2,
+  "corpus_path": "C:\\Users\\chris\\Desktop\\Axyndra Research\\axyndra-path-b\\data\\path_b_concise_r1_sft_v2.jsonl",
+  "corpus_sha256": "ddd5b155b31c222c2648fe161a44f5b4f623f5a7f46485e1339d326c1609e577",
+  "total_rows": 9738,
+  "domain_counts": {
+    "math_r1": 7273,
+    "science_r1": 2000,
+    "code_r1": 465
+  },
+  "token_stats": {
+    "min": 252,
+    "p50": 1403,
+    "p90": 1959,
+    "max": 2197,
+    "mean": 1372.2
+  },
+  "contam_dropped_expansion": {
+    "math:ngram_overlap": 6
+  },
+  "overlap_count_after_filter": 0
+}
