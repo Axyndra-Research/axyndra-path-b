@@ -199,49 +199,57 @@ def generate_group_rollouts(
     prompt_text: str,
     *,
     group_size: int = 6,
+    rollout_batch_size: int | None = None,
     max_new_tokens: int = 2048,
     temperature: float = 0.8,
     top_p: float = 0.95,
 ) -> tuple[list[torch.Tensor], list[int], list[str], int]:
-    """Generate `G` sampled `<think>` rollouts for one prompt."""
+    """Generate `G` sampled `<think>` rollouts for one prompt in VRAM-safe chunks."""
     device = next(model.parameters()).device
     enc = tokenizer(prompt_text, return_tensors="pt").to(device)
     prompt_len = int(enc["input_ids"].shape[1])
-    inp_ids = enc["input_ids"].repeat(group_size, 1)
-    attn_mask = enc["attention_mask"].repeat(group_size, 1)
     eos_id = tokenizer.eos_token_id
     pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else eos_id
+    eff_bs = int(rollout_batch_size) if (rollout_batch_size and rollout_batch_size > 0) else group_size
 
     was_cache = model.config.use_cache
     model.config.use_cache = True
     model.eval()
-    gen = model.generate(
-        input_ids=inp_ids,
-        attention_mask=attn_mask,
-        max_new_tokens=max_new_tokens,
-        do_sample=True,
-        temperature=temperature,
-        top_p=top_p,
-        pad_token_id=pad_id,
-        eos_token_id=eos_id,
-    )
-    model.config.use_cache = was_cache
-
     full_seqs: list[torch.Tensor] = []
     gen_lens: list[int] = []
     texts: list[str] = []
-    for i in range(group_size):
-        g_list = gen[i, prompt_len:].tolist()
-        cut = len(g_list)
-        for k, tid in enumerate(g_list):
-            if tid == eos_id:
-                cut = k + 1  # include EOS token so model learns to stop cleanly!
-                break
-        cut = max(1, cut)
-        kept = gen[i, : prompt_len + cut].unsqueeze(0).clone()
-        full_seqs.append(kept)
-        gen_lens.append(cut)
-        texts.append(tokenizer.decode(g_list[:cut], skip_special_tokens=True))
+    remaining = group_size
+    while remaining > 0:
+        chunk_g = min(eff_bs, remaining)
+        inp_ids = enc["input_ids"].repeat(chunk_g, 1)
+        attn_mask = enc["attention_mask"].repeat(chunk_g, 1)
+        gen = model.generate(
+            input_ids=inp_ids,
+            attention_mask=attn_mask,
+            max_new_tokens=max_new_tokens,
+            do_sample=True,
+            temperature=temperature,
+            top_p=top_p,
+            pad_token_id=pad_id,
+            eos_token_id=eos_id,
+        )
+        for i in range(chunk_g):
+            g_list = gen[i, prompt_len:].tolist()
+            cut = len(g_list)
+            for k, tid in enumerate(g_list):
+                if tid == eos_id:
+                    cut = k + 1  # include EOS token so model learns to stop cleanly!
+                    break
+            cut = max(1, cut)
+            kept = gen[i, : prompt_len + cut].unsqueeze(0).clone()
+            full_seqs.append(kept)
+            gen_lens.append(cut)
+            texts.append(tokenizer.decode(g_list[:cut], skip_special_tokens=True))
+        del gen, inp_ids, attn_mask
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        remaining -= chunk_g
+    model.config.use_cache = was_cache
     return full_seqs, gen_lens, texts, prompt_len
 
 
@@ -256,6 +264,7 @@ def main() -> int:
     ap.add_argument("--target-updates", type=int, default=120)
     ap.add_argument("--max-attempts", type=int, default=400)
     ap.add_argument("--group-size", type=int, default=6)
+    ap.add_argument("--rollout-batch-size", type=int, default=0)
     ap.add_argument("--max-new-tokens", type=int, default=2048)
     ap.add_argument("--sweet-spot-tokens", type=int, default=1200)
     ap.add_argument("--temperature", type=float, default=0.8)
@@ -289,12 +298,16 @@ def main() -> int:
     print(f"[{args.run_id}] Pool counts: {{k: len(v) for k, v in buckets.items()}} -> "
           f"{ {k: len(v) for k, v in buckets.items()} }", flush=True)
 
-    model = AutoModelForCausalLM.from_pretrained(
-        args.model,
-        dtype=torch.bfloat16,
-        device_map="cuda:0",
-        attn_implementation="sdpa",
-    )
+    load_kw: dict[str, Any] = {
+        "dtype": torch.bfloat16,
+        "device_map": "cuda:0",
+        "attn_implementation": "sdpa",
+    }
+    try:
+        import triton  # noqa: F401
+    except ImportError:
+        load_kw["use_kernels"] = False
+    model = AutoModelForCausalLM.from_pretrained(args.model, **load_kw)
     model.config.use_cache = False
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     if hasattr(model, "enable_input_require_grads"):
@@ -342,6 +355,7 @@ def main() -> int:
                 tokenizer,
                 p_txt,
                 group_size=args.group_size,
+                rollout_batch_size=args.rollout_batch_size,
                 max_new_tokens=args.max_new_tokens,
                 temperature=args.temperature,
                 top_p=args.top_p,
