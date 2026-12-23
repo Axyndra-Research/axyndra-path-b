@@ -215,6 +215,61 @@ class TestAnchorLoRASFT(unittest.TestCase):
         self.assertLess(float((g_head_ref - g_head_chk).abs().max().item()), 1e-5)
         self.assertLess(float((g_proj_ref - g_proj_chk).abs().max().item()), 1e-5)
 
+    def test_thinking_grpo_chunked_logprobs_and_step(self) -> None:
+        import types
+        import torch
+        import torch.nn as nn
+        import torch.nn.functional as F
+        from path_b.train.thinking_grpo import chunked_grpo_rollout_backward, chunked_token_logprobs_nograd
+
+        torch.manual_seed(7)
+
+        class Backbone(nn.Module):
+            def __init__(self) -> None:
+                super().__init__()
+                self.emb = nn.Embedding(32, 12)
+                self.proj = nn.Linear(12, 12)
+
+            def forward(self, input_ids, use_cache=False):
+                return types.SimpleNamespace(last_hidden_state=torch.tanh(self.proj(self.emb(input_ids))))
+
+        class ToyCausal(nn.Module):
+            def __init__(self) -> None:
+                super().__init__()
+                self.model = Backbone()
+                self.lm_head = nn.Linear(12, 32, bias=False)
+
+        m = ToyCausal()
+        full_ids = torch.randint(0, 32, (1, 18))
+        prompt_len, gen_len = 6, 12
+        ref_lp = chunked_token_logprobs_nograd(m, full_ids, prompt_len, gen_len, chunk_size=5)
+
+        # Dense reference log-probs & GRPO backward
+        h = m.model(full_ids).last_hidden_state[0, prompt_len - 1 : prompt_len - 1 + gen_len, :]
+        logits = m.lm_head(h).float()
+        logp = F.log_softmax(logits, dim=-1).gather(-1, full_ids[0, prompt_len:].unsqueeze(-1)).squeeze(-1)
+        self.assertLess(float((ref_lp - logp.detach()).abs().max().item()), 1e-5)
+
+        adv, beta_kl, G = 1.25, 0.04, 6
+        diff = (ref_lp - logp).clamp(-10.0, 10.0)
+        k3 = (torch.exp(diff) - diff - 1.0).clamp_min(0.0)
+        loss_ref = (-adv * logp + beta_kl * k3).sum() / float(gen_len * G)
+        loss_ref.backward()
+        g_head_ref = m.lm_head.weight.grad.clone()
+        g_proj_ref = m.model.proj.weight.grad.clone()
+        m.zero_grad()
+
+        val_chk, kl_chk = chunked_grpo_rollout_backward(
+            m, full_ids, prompt_len, gen_len, ref_lp, adv, beta_kl=beta_kl, group_size=G, chunk_size=5
+        )
+        g_head_chk = m.lm_head.weight.grad.clone()
+        g_proj_chk = m.model.proj.weight.grad.clone()
+
+        self.assertLess(kl_chk, 1e-6)  # K3 KL must be 0 when pol == ref
+        self.assertLess(abs(float(loss_ref.item()) - val_chk), 1e-5)
+        self.assertLess(float((g_head_ref - g_head_chk).abs().max().item()), 1e-5)
+        self.assertLess(float((g_proj_ref - g_proj_chk).abs().max().item()), 1e-5)
+
 
 if __name__ == "__main__":
     unittest.main()

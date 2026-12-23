@@ -164,6 +164,7 @@ def main() -> int:
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--export-dir", default="")
     ap.add_argument("--n-samples", type=int, default=8000)
+    ap.add_argument("--skip-samples", type=int, default=0)
     ap.add_argument("--grad-accum", type=int, default=16)
     ap.add_argument("--max-seq-len", type=int, default=2304)
     ap.add_argument("--lora-r", type=int, default=64)
@@ -198,7 +199,7 @@ def main() -> int:
     rng.shuffle(rows)
 
     encoded: list[tuple[list[int], list[int]]] = []
-    for r in rows:
+    for r in rows[args.skip_samples :]:
         tok_pair = tokenize_sft_example(tokenizer, r["user"], r["assistant"], max_seq_len=args.max_seq_len)
         if tok_pair is not None:
             encoded.append(tok_pair)
@@ -208,8 +209,8 @@ def main() -> int:
     total_steps = len(encoded) // args.grad_accum
     warmup_steps = max(5, int(total_steps * 0.05))
     print(
-        f"[{args.run_id}] Encoded {len(encoded)}/{len(rows)} SFT examples "
-        f"(total_steps={total_steps}, grad_accum={args.grad_accum}, warmup={warmup_steps})",
+        f"[{args.run_id}] Encoded {len(encoded)}/{len(rows) - args.skip_samples} SFT examples "
+        f"(skip={args.skip_samples}, total_steps={total_steps}, grad_accum={args.grad_accum}, warmup={warmup_steps})",
         flush=True,
     )
 

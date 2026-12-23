@@ -1,0 +1,8 @@
+{
+  "base_wt2_ppl": 17.947,
+  "sft1_wt2_ppl": 14.2203,
+  "sft_full_wt2_ppl": 13.9845,
+  "delta_vs_base": -3.9625,
+  "n_tokens": 16368,
+  "elapsed_sec": 16.35
+}

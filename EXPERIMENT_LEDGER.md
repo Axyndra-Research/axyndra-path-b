@@ -59,3 +59,10 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
 - `AIME 2024 (30)`: `nothink_512 0/30 (t=30)` | `think_2048 0/30 (t=30)` | `think_4096 1/30 (3.3%, t=29, 4087 tok)` | `think_8192 11/30 (36.7%, t=18, 7409 tok)`
 - `AMC 2023 (40)`: `nothink_512 5/40 (12.5%, t=35)` | `think_2048 5/40 (12.5%, t=35)` | `think_4096 15/40 (37.5%, t=25, 3624 tok)` | `think_8192 26/40 (65.0%, t=14, 5692 tok)`
 - `GSM8K (50)` / `MBPP (25)` / `HE (35)`: `nothink_512` `49/50 | 24/25 | 33/35` vs `think_2048` `44/50 | 17/25 | 17/35`.
+
+### `PB-E002-SFT2-4B` — Completed (`Axyndra-4B-R1-SFT-Full`, Local RTX 4090, `6,392.65s`)
+- Disjoint unseen second half of concise `DeepSeek-R1` corpus (`skip=4800, n=4928`, `308/308` steps @ `eff_bs=16`, `lr=8e-6`, `beta_anchor=0.5`, peak `11.66 GiB`).
+- `final_sft_loss=0.46978`, `mean_anchor_kl=0.004728`, `final_delta_w_frob=0.51855`.
+- **Chat Retention (vs SFT-1 `3.0583`, Base `3.8113`):** step 100 `NLL=3.0367 (kl=0.00116)` → step 200 `3.0180 (kl=0.00104)` → **step 300 `NLL=3.0036 (-0.808 vs Base!), mean_kl=0.000974, max_kl=0.001532`**.
+- **`WT2 PPL` (`PB-E002-SFT2-4B-PPL.json`, `16,368` tok):** Base `17.9470` → SFT-1 `14.2203` → **SFT-Full `13.9845` (`-3.9625` / `-22.1%` better!)**.
+- Standalone BF16 export (`252/252`, `0` wrappers, SHA-256 `7aa043f07ba2de35e46c0d170779508a34aab1c6456230f01d2766000ea1bd9f`). Spark CPU-merge in progress (`task-2152`) ready for `vLLM` eval once 3090 finishes `PB-E003-RLVR-4B`.
