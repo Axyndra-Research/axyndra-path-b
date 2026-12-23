@@ -36,8 +36,23 @@ HELDOUT_CHAT_PROBES: list[tuple[str, str]] = [
 ]
 
 
+def is_qwen4_tokenizer(tokenizer: Any) -> bool:
+    return "qwen4" in type(tokenizer).__name__.lower()
+
+
 def format_prompt(tokenizer: Any, user_msg: str, enable_thinking: bool) -> str:
     msgs = [{"role": "user", "content": user_msg}]
+    if is_qwen4_tokenizer(tokenizer):
+        eff = "high" if enable_thinking else "off"
+        try:
+            return tokenizer.apply_chat_template(
+                msgs,
+                tokenize=False,
+                add_generation_prompt=True,
+                reasoning_effort=eff,
+            )
+        except TypeError:
+            pass
     try:
         return tokenizer.apply_chat_template(
             msgs,
@@ -49,8 +64,65 @@ def format_prompt(tokenizer: Any, user_msg: str, enable_thinking: bool) -> str:
         return tokenizer.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
 
 
+def encode_chat_prompt_ids(
+    tokenizer: Any,
+    user_msg: str,
+    enable_thinking: bool,
+    reasoning_effort: str = "high",
+) -> list[int]:
+    """Encode a single-turn user prompt into flat token IDs for Qwen3 or Qwen4."""
+    if is_qwen4_tokenizer(tokenizer):
+        eff = reasoning_effort if enable_thinking else "off"
+        out = tokenizer.apply_chat_template(
+            [{"role": "user", "content": user_msg}],
+            tokenize=True,
+            add_generation_prompt=True,
+            reasoning_effort=eff,
+        )
+        if hasattr(out, "input_ids"):
+            ids = out.input_ids
+        elif isinstance(out, dict):
+            ids = out["input_ids"]
+        else:
+            ids = out
+        if hasattr(ids, "tolist"):
+            ids = ids.tolist()
+        if ids and isinstance(ids[0], list):
+            ids = ids[0]
+        return [int(t) for t in ids]
+    prompt_txt = format_prompt(tokenizer, user_msg, enable_thinking=enable_thinking)
+    return [int(t) for t in tokenizer(prompt_txt, add_special_tokens=False)["input_ids"]]
+
+
+def decode_generated_ids(
+    tokenizer: Any,
+    token_ids: list[int],
+    *,
+    prepend_open_think: bool = False,
+) -> str:
+    """Decode generated tokens safely, preserving `</think>` on Qwen4 tokenizers."""
+    eos_id = getattr(tokenizer, "eos_token_id", None)
+    pad_id = getattr(tokenizer, "pad_token_id", None)
+    cut = len(token_ids)
+    for k, tid in enumerate(token_ids):
+        if (eos_id is not None and tid == eos_id) or (pad_id is not None and tid == pad_id):
+            cut = k
+            break
+    kept = list(token_ids[:cut])
+    if is_qwen4_tokenizer(tokenizer):
+        # On Qwen4, </think> (248069) is flagged special=True; skip_special_tokens=True would delete it.
+        txt = tokenizer.decode(kept, skip_special_tokens=False)
+        for tok_s in ("<|im_end|>", "<|endoftext|>"):
+            txt = txt.replace(tok_s, "")
+    else:
+        txt = tokenizer.decode(kept, skip_special_tokens=True)
+    if prepend_open_think and not txt.lstrip().startswith("<think>"):
+        txt = "<think>" + txt
+    return txt
+
+
 def make_user_prompt(suite_name: str, row: dict[str, Any]) -> str:
-    if suite_name in ("math500_dev_l35", "aime2024", "amc2023"):
+    if suite_name in ("math500_dev_l35", "math500_all", "aime2024", "aime2025", "amc2023"):
         return f"Solve step by step and put your final answer inside \\boxed{{...}}.\n\n{row['problem']}"
     if suite_name == "gsm8k_dev":
         return f"Solve step by step and finish with '#### <number>'.\n\n{row['problem']}"
@@ -73,7 +145,7 @@ def score_suite_item(
     n_gen_tokens: int,
 ) -> dict[str, Any]:
     truncated = n_gen_tokens >= max_new_tokens
-    if suite_name in ("math500_dev_l35", "aime2024", "amc2023", "gsm8k_dev"):
+    if suite_name in ("math500_dev_l35", "math500_all", "aime2024", "aime2025", "amc2023", "gsm8k_dev"):
         style = "gsm8k" if suite_name == "gsm8k_dev" else "boxed"
         res = verify_math_thinking(
             raw_text,
@@ -236,6 +308,8 @@ def main() -> int:
         "think_2048": (True, 2048, ["math500_dev_l35", "aime2024", "amc2023", "gsm8k_dev", "mbpp_dev", "humaneval_dev"]),
         "think_4096": (True, 4096, ["math500_dev_l35", "aime2024", "amc2023"]),
         "think_8192": (True, 8192, ["math500_dev_l35", "aime2024", "amc2023"]),
+        "confirm_think_4096": (True, 4096, ["math500_all", "aime2025", "aime2024", "amc2023"]),
+        "confirm_think_8192": (True, 8192, ["math500_all", "aime2025", "aime2024", "amc2023"]),
     }
     selected_arms = [a.strip() for a in args.arms.split(",") if a.strip()]
 
@@ -275,7 +349,7 @@ def main() -> int:
         )
 
     suites_data: dict[str, list[dict[str, Any]]] = {}
-    for sn in ("math500_dev_l35", "aime2024", "amc2023", "gsm8k_dev", "mbpp_dev", "humaneval_dev"):
+    for sn in ("math500_dev_l35", "math500_all", "aime2024", "aime2025", "amc2023", "gsm8k_dev", "mbpp_dev", "humaneval_dev"):
         fp = eval_dir / f"{sn}.json"
         if fp.exists():
             suites_data[sn] = json.loads(fp.read_text(encoding="utf-8"))

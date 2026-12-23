@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import os
 import random
 from typing import Any
@@ -70,10 +71,54 @@ def sha256_file(path: str | os.PathLike[str]) -> str:
 
 
 def enable_qwen4_safe_fp8_backward() -> bool:
-    """Apply Blackwell sm_121 safe FP8 BMM patch when running Qwen4-35B-A3B-FP8."""
+    """Patch `Qwen4MoeTextQSAIndexer.forward` to avoid Blackwell `sm_121` strideb=0 cuBLAS fault."""
     try:
-        from path_a.models.qwen4_hybrid import enable_qwen4_safe_fp8_backward as _patch
-        _patch()
+        from transformers.models.qwen4_moe import modeling_qwen4_moe as q4_mod
+
+        if getattr(q4_mod.Qwen4MoeTextQSAIndexer, "_axyndra_bmm_patched", False):
+            return True
+
+        def _safe_indexer_forward(self, hidden_states, position_embeddings, attention_mask=None, cache=None, **kwargs):
+            if cache is None and "past_key_values" in kwargs:
+                cache = kwargs.pop("past_key_values")
+            with torch.no_grad():
+                batch_size, seq_length, _ = hidden_states.shape
+                hidden_shape = (batch_size, seq_length, -1, self.index_head_dim)
+                group_size = self.compress_ratio
+                tail = cache.get_compression_tail(self.layer_idx) if cache is not None else None
+                cos, sin = position_embeddings
+                qk = self.index_qk_proj(hidden_states)
+                q, k = torch.split(
+                    qk, [self.index_n_heads * self.index_head_dim, self.index_kv_heads * self.index_head_dim], dim=-1
+                )
+                q = q4_mod.apply_rotary_pos_emb(
+                    self.q_layernorm(q.reshape(*hidden_shape)), cos=cos, sin=sin, unsqueeze_dim=2
+                )
+                k = k.reshape(*hidden_shape).squeeze(2)
+                rope_dim = cos.shape[-1]
+                states = torch.cat((k, cos.expand(batch_size, -1, -1), sin.expand(batch_size, -1, -1)), dim=-1)
+                groups, tail = q4_mod.prepare_compression_groups(
+                    states, attention_mask, group_size=group_size, tail=tail, **kwargs
+                )
+                keys, cos_groups, sin_groups = groups.split([self.index_head_dim, rope_dim, rope_dim], dim=-1)
+                k = self.k_layernorm(keys.float().mean(dim=2).to(k.dtype))
+                k = q4_mod.apply_rotary_pos_emb(
+                    k.unsqueeze(2), cos=cos_groups[:, :, 0], sin=sin_groups[:, :, 0], unsqueeze_dim=2
+                ).squeeze(2)
+                if cache is not None:
+                    k = cache.update_compressed_states(
+                        k, self.layer_idx, attention_mask, seq_length, group_size=group_size, tail=tail, groups=groups
+                    )
+                q_2d = q.float().reshape(batch_size, seq_length * self.index_n_heads, self.index_head_dim).contiguous()
+                k_t = k.float().transpose(-1, -2).contiguous()
+                scores = torch.bmm(q_2d, k_t).reshape(batch_size, seq_length, self.index_n_heads, -1)
+                scores = scores.relu().sum(dim=-2) / math.sqrt(self.index_head_dim)
+                return q4_mod.select_compression_indices(
+                    scores, attention_mask, self.token_budget, group_size=group_size, **kwargs
+                )
+
+        q4_mod.Qwen4MoeTextQSAIndexer.forward = _safe_indexer_forward
+        q4_mod.Qwen4MoeTextQSAIndexer._axyndra_bmm_patched = True
         return True
     except Exception:
         return False

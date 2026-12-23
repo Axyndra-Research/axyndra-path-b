@@ -7,7 +7,7 @@ from typing import Any
 import torch
 import torch.nn.functional as F
 
-from path_b.eval.frontier_eval import format_prompt
+from path_b.eval.frontier_eval import encode_chat_prompt_ids, format_prompt
 
 TRAIN_CHAT_ANCHORS: list[tuple[str, str]] = [
     ("Briefly explain how TLS handshakes establish an encrypted session.", "During a TLS handshake, the client and server negotiate cipher suites, verify the server's digital certificate, and exchange ephemeral key shares using Diffie-Hellman to derive shared symmetric session keys."),
@@ -51,8 +51,7 @@ def precompute_anchor_topk(
     model.eval()
     cached: list[CachedTopKAnchor] = []
     for u_msg, a_msg in anchors:
-        p_txt = format_prompt(tokenizer, u_msg, enable_thinking=False)
-        p_ids = tokenizer(p_txt, add_special_tokens=False)["input_ids"]
+        p_ids = encode_chat_prompt_ids(tokenizer, u_msg, enable_thinking=False)
         a_ids = tokenizer(a_msg, add_special_tokens=False)["input_ids"]
         full = torch.tensor([p_ids + a_ids], dtype=torch.long, device=device)
         out = model(input_ids=full, use_cache=False)

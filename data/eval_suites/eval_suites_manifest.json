@@ -7,7 +7,8 @@
     "amc2023.json": "0d651a590049c453457963aeb502e6733fc373605fd61894ba182e69ccf828e7",
     "gsm8k_dev.json": "3055ce3fdfa3aa3620d4b1f41bd61a7f1265d81054b0f80d4d5ece4ebf7246ec",
     "mbpp_dev.json": "3b4e23452e6ac0a341104198b6983f1bb70c1619c9e0302d1e5dbef941be8971",
-    "humaneval_dev.json": "c561afc155e2e0859154ce967ae1a46394504e5407f50de8372d6e45faabb6f4"
+    "humaneval_dev.json": "c561afc155e2e0859154ce967ae1a46394504e5407f50de8372d6e45faabb6f4",
+    "aime2025.json": "487e9f97f028cded7181b38351db4fb50b1559add0cadf888383d7009ee59c50"
   },
   "registry_summary": {
     "ngram_size": 13,
@@ -34,10 +35,45 @@
     "amc2023": 40,
     "gsm8k_dev": 50,
     "mbpp_dev": 25,
-    "humaneval_dev": 35
+    "humaneval_dev": 35,
+    "aime2025": 30
   },
   "sources": {
     "aime2024": "HuggingFaceH4/aime_2024::train",
-    "amc2023": "math-ai/amc23::test"
+    "amc2023": "math-ai/amc23::test",
+    "aime2025": "MathArena/aime_2025::train"
+  },
+  "aime2025_decontam_audit": {
+    "concise_r1_sft_v2": {
+      "total": 9738,
+      "overlap_count": 0,
+      "sample_hits": []
+    },
+    "hard_pool_v1": {
+      "total": 21485,
+      "overlap_count": 6,
+      "sample_hits": [
+        {
+          "id": "row_2205",
+          "reason": "ngram_overlap"
+        },
+        {
+          "id": "row_3392",
+          "reason": "ngram_overlap"
+        },
+        {
+          "id": "row_3597",
+          "reason": "ngram_overlap"
+        },
+        {
+          "id": "row_4296",
+          "reason": "ngram_overlap"
+        },
+        {
+          "id": "row_6836",
+          "reason": "ngram_overlap"
+        }
+      ]
+    }
   }
 }

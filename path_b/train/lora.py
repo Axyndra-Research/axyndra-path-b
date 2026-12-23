@@ -1,6 +1,8 @@
 """Minimal zero-dependency LoRA adapter supporting BF16, NF4, and FP8 models (`path_b/train/lora.py`)."""
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 from contextlib import contextmanager
 from pathlib import Path
@@ -172,3 +174,59 @@ def unwrap_merged_lora(model: nn.Module) -> int:
 
     _rec(model)
     return replaced
+
+
+def export_peft_lora_adapter(
+    out_dir: str | Path,
+    lora_mods: list[LoRALinear],
+    names: list[str],
+    *,
+    base_model_name: str,
+    target_modules: list[str],
+    meta: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Export LoRA adapters in standard HuggingFace PEFT safetensors format (FP32 for exact parity)."""
+    from safetensors.torch import save_file
+
+    if not lora_mods:
+        raise ValueError("Cannot export empty LoRA adapter list.")
+    exp_p = Path(out_dir)
+    exp_p.mkdir(parents=True, exist_ok=True)
+    tensors: dict[str, torch.Tensor] = {}
+    for name, m in zip(names, lora_mods):
+        tensors[f"base_model.model.{name}.lora_A.weight"] = m.lora_A.detach().cpu().to(torch.float32).contiguous()
+        tensors[f"base_model.model.{name}.lora_B.weight"] = m.lora_B.detach().cpu().to(torch.float32).contiguous()
+    sf_path = exp_p / "adapter_model.safetensors"
+    save_file(tensors, str(sf_path))
+
+    r_val = int(lora_mods[0].r)
+    alpha_val = float(lora_mods[0].alpha)
+    adapter_cfg = {
+        "peft_type": "LORA",
+        "task_type": "CAUSAL_LM",
+        "base_model_name_or_path": base_model_name,
+        "r": r_val,
+        "lora_alpha": int(alpha_val) if alpha_val.is_integer() else alpha_val,
+        "lora_dropout": 0.0,
+        "bias": "none",
+        "target_modules": list(target_modules),
+        "inference_mode": True,
+    }
+    (exp_p / "adapter_config.json").write_text(json.dumps(adapter_cfg, indent=2), encoding="utf-8")
+
+    h = hashlib.sha256()
+    with sf_path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    export_meta = {
+        "export_dir": str(exp_p),
+        "base_model": base_model_name,
+        "n_adapters": len(lora_mods),
+        "r": r_val,
+        "lora_alpha": alpha_val,
+        "target_modules": list(target_modules),
+        "safetensors_sha256": {"adapter_model.safetensors": h.hexdigest()},
+        "meta": dict(meta or {}),
+    }
+    (exp_p / "axyndra_export_meta.json").write_text(json.dumps(export_meta, indent=2), encoding="utf-8")
+    return export_meta

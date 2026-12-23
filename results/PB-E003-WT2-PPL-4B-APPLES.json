@@ -1,0 +1,11 @@
+{
+  "seq_len": 256,
+  "n_chunks": 16,
+  "n_tokens": 4096,
+  "results": {
+    "Base-4B": 25.5324,
+    "4B-SFT1": 19.8735,
+    "4B-RLVR": 19.8234,
+    "4B-SFT-Full": 19.5839
+  }
+}
