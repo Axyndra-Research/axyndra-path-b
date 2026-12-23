@@ -144,7 +144,13 @@ def load_lora_checkpoint(path: str | Path, lora_mods: list[LoRALinear], names: l
 
 
 @torch.no_grad()
-def merge_lora_weights(model: nn.Module, lora_mods: Iterable[LoRALinear], *, strict: bool = False) -> int:
+def merge_lora_weights(
+    model: nn.Module,
+    lora_mods: Iterable[LoRALinear],
+    *,
+    strict: bool = False,
+    scale: float = 1.0,
+) -> int:
     merged = 0
     for m in lora_mods:
         base = m.base
@@ -152,7 +158,7 @@ def merge_lora_weights(model: nn.Module, lora_mods: Iterable[LoRALinear], *, str
             if strict:
                 raise TypeError(f"Cannot merge LoRA into non-dense layer {type(base).__name__}")
             continue
-        delta = (m.lora_B.detach().float() @ m.lora_A.detach().float()) * float(m.scaling)
+        delta = (m.lora_B.detach().float() @ m.lora_A.detach().float()) * float(m.scaling) * float(scale)
         base.weight.data.add_(delta.to(device=base.weight.device, dtype=base.weight.dtype))
         m.enabled = False
         merged += 1

@@ -1,0 +1,8 @@
+{
+  "source": "HuggingFaceFW/fineweb-edu::sample-10BT",
+  "n_docs": 2500,
+  "dropped_contaminated": 0,
+  "total_chars": 10298185,
+  "est_tokens": 2574546,
+  "sha256": "6c71a8be66cdf54e9622f72734662475ceda9f7136459c93d7f60430021904e3"
+}

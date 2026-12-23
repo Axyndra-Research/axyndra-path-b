@@ -14,3 +14,6 @@ Every training and distillation pool is programmatically verified (`overlap_coun
 - All `500` `HuggingFaceH4/MATH-500` items
 - All `AIME 2024` / `AIME 2025` / `AMC 2023` items
 - All `164` `openai/openai_humaneval` items and `MBPP` test splits
+
+## Roadmap
+See [ROADMAP.md](ROADMAP.md) for active Path B completion priorities and the planned post-Path-B roadmap (**Paths C–F**: Catalyzed Multimodal Computer-Use, Repo-Scale Coding RLVR, 24 GB Serving Co-Design, Continual "Sleep Consolidation" / MoE Expert Grafting, plus the **`Dory2.0-4B` 3D Voxel / Procedural Rendering Pocket Specialist** companion track).

@@ -6,6 +6,9 @@
     "Base-4B": 25.5324,
     "4B-SFT1": 19.8735,
     "4B-RLVR": 19.8234,
-    "4B-SFT-Full": 19.5839
+    "4B-SFT-Full": 19.5839,
+    "4B-Final": 19.4856,
+    "4B-Catalyzed": 23.0156,
+    "4B-CatRLVR": 22.9817
   }
 }

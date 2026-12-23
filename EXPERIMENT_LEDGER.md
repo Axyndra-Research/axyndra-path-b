@@ -65,4 +65,80 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
 - `final_sft_loss=0.46978`, `mean_anchor_kl=0.004728`, `final_delta_w_frob=0.51855`.
 - **Chat Retention (vs SFT-1 `3.0583`, Base `3.8113`):** step 100 `NLL=3.0367 (kl=0.00116)` → step 200 `3.0180 (kl=0.00104)` → **step 300 `NLL=3.0036 (-0.808 vs Base!), mean_kl=0.000974, max_kl=0.001532`**.
 - **`WT2 PPL` (`PB-E002-SFT2-4B-PPL.json`, `16,368` tok):** Base `17.9470` → SFT-1 `14.2203` → **SFT-Full `13.9845` (`-3.9625` / `-22.1%` better!)**.
-- Standalone BF16 export (`252/252`, `0` wrappers, SHA-256 `7aa043f07ba2de35e46c0d170779508a34aab1c6456230f01d2766000ea1bd9f`). Spark CPU-merge in progress (`task-2152`) ready for `vLLM` eval once 3090 finishes `PB-E003-RLVR-4B`.
+- Standalone BF16 export (`252/252`, `0` wrappers, SHA-256 `7aa043f07ba2de35e46c0d170779508a34aab1c6456230f01d2766000ea1bd9f`). Spark CPU-merge completed and verified.
+
+---
+
+## Phase B3 — Adaptive-Budget Thinking DAPO/GRPO RLVR (2026-12-22 to 2026-12-23)
+
+### `PB-E003-RLVR-4B` — Completed (`Axyndra-4B-R1-RLVR`, on `SFT1`, Spark RTX 3090)
+- `120/120` updates of Adaptive-Budget Thinking DAPO/GRPO RLVR on top of `exports/Axyndra-4B-R1-SFT` (`4,800` traces).
+- **Dev Eval (`results/PB-E003-RLVR-4B-EVAL.json`):** `nothink_512` `MATH 10/30 | AIME24 1/30 | AMC23 5/40 | GSM8K 47/50 | MBPP 17/25 | HE 30/35`; `think_2048` `MATH 13/30 | AMC23 9/40 | GSM8K 48/50 | MBPP 20/25 | HE 28/35`; `think_4096` `MATH 18/30 | AIME24 6/30 | AMC23 21/40`; `think_8192` `MATH 22/30 | AIME24 11/30 | AMC23 28/40`.
+
+### `PB-E003B-RLVR-4B-FULL` — Completed (`Axyndra-4B-R1-Final`, on `SFT-Full`, Spark RTX 3090)
+- `120/120` updates on top of `exports/Axyndra-4B-R1-SFT-Full` (`9,728` traces).
+- **Finding:** Extra SFT (`608` vs `300` steps) compresses responses further (`4096`: `2079t`, `8192`: `2511t`) and wins `8192 AMC 2023 (34/40, 85.0%)` and `4096 AIME24/AMC23 (7/30, 24/40)`, but reduces `8192` exploration vs `4B-RLVR` (`AIME24 10/30 vs 15/30`, `MATH-500 417/500 vs 431/500`).
+
+---
+
+## Phase B4 — `ARC-AGI-1` Dev Evolutionary Solver (`PB-E004-ARC-DEV-4B`)
+- **Raw JSON:** `results/PB-E004-ARC-DEV-4B-4090.json` (`n=16` dev items, zero confirmation access).
+- **Honest Negative on Exact Solves:** `0/16` exact solves for both raw zero-shot and hybrid evolutionary synthesis (`225` programs executed, `108,000` extra tokens).
+- **Cell Accuracy & Partial Synthesis Progress vs Path A `14B` (`PA-E006C`):** mean cell accuracy rose from `0.5586` → **`0.6822` raw / `0.6604` evo (`+10.2–12.4 pp`)**, `used_synthesis_count: 0 → 7`, `any_train_pair_passed_count: 0 → 4/16`.
+
+---
+
+## Scale-Up Tracks: `Qwen3-14B` & `Qwen4-35B-A3B-FP8` (Spark GB10)
+
+### `PB-E001-SFT-14B` — Completed (`Axyndra-14B-R1-SFT`, Spark GB10)
+- **Dev Eval (`results/PB-E001-SFT-14B-EVAL.json`):** Strictly dominates untouched `Base-14B` across every arm:
+  - `nothink_512`: `MATH 9→11/30 | AIME24 0→1/30 | GSM8K 49/50 | MBPP 24/25 | HE 33/35` (zero regression).
+  - `think_2048`: `MATH 5→10/30 | AMC23 5→9/40 | GSM8K 44→49/50 | MBPP 17→20/25 | HE 17→24/35`.
+  - `think_4096`: `MATH 13→19/30 | AIME24 1→4/30 | AMC23 15→19/40`.
+  - `think_8192`: `MATH 21→23/30 | AIME24 11→12/30 | AMC23 26→34/40 (85.0%)`.
+
+### `PB-E005-SFT-35B-GB10` — Completed (`Qwen4-35B-A3B-FP8`, Spark GB10)
+- **Raw JSONs:** `results/PB-E005-BASE-35B-GB10.json` vs `results/PB-E005-SFT-35B-EVAL.json` (`dw=1.04542`).
+- **Retention:** Chat NLL `1.5340 → 1.27223 (-17.1%)`, `WT2 PPL 12.2054 → 11.3455 (-7.0%)`, `mean_kl=0.030487`.
+- **Benchmark Tradeoff (Honest Regime-Boundary Finding):**
+  - `think_2048`: `MATH 23→24/30 (80.0%) | MBPP 23→24/25 (96.0%) | HE 34/35 | AIME24 13→11/30 | AMC23 33→31/40 | GSM8K 49→48/50`.
+  - `think_4096`: `MATH 26→25/30 | AIME24 20→17/30 | AMC23 36→34/40`.
+  - Interpretation: `Qwen4-35B-A3B-FP8`'s native thinking is already ultra-concise, so off-policy longer R1 SFT trades Olympiad sharpness for PPL/MBPP/chat gains — motivating on-policy RLVR / Catalyzed Finetuning for `Qwen4-35B`.
+
+---
+
+## Catalyzed Finetuning (`arXiv:2612.34081`) & `CatRLVR` (2026-12-23)
+
+### `PB-E007-CATALYZED-4B` — Completed (`Axyndra-4B-R1-Catalyzed`, Local RTX 4090 train / Spark 3090 eval)
+- Exact catalyst subtraction & transplant onto untouched `Qwen/Qwen3-4B` (`lambda=1.0`, `beta_anchor=0.0`): Phase A `100` `FineWeb-Edu` steps (`r=64, cat_dw=3.02599`), Phase B `300` SFT steps (`4,800` traces, exact match to `PB-E001-SFT-4B`, `final_sft_loss=0.47138`, `task_dw=2.37853` — `1.66×` plasticity vs `PB-E001`'s `1.43611`).
+- SHA-256 bit-identical CPU merge on local & Spark: `4c20dfb6ada71f8e048932e2c3bdb4917d80e53c0c8864f9bcd9a2bba605f909` (`252/252`, `0` wrappers).
+- **Result (`results/PB-E007-CATALYZED-4B-EVAL.json`):** New all-time `4B` `8192` AIME 2024 record (**`16/30 = 53.3%`**) and #1 combined `8192` Olympiad score (**`59/100`**) with pure SFT (zero RLVR, zero Anchor-KL). `think_2048` `GSM8K 49/50 (98.0%)`, `nothink_512` `MBPP 18/25 | HE 30/35`.
+
+### `PB-E008-CAT-RLVR-4B` — Completed (`Axyndra-4B-R1-CatRLVR`, Spark RTX 3090, `17,732.83s`)
+- `120/120` updates (`343` attempts, `34.99%` active rate, `peak=10.6082 GiB`, `mean_k3_kl=0.000278`, `mean_anchor_kl=0.004669`, `dw=0.41086`) stacked directly on `exports/Axyndra-4B-R1-Catalyzed`.
+- Retention improved monotonically: `upd 0 NLL=2.37447` → `upd 40: 2.37236` → `upd 80: 2.3676` → **`upd 120: 2.35765 (mean_kl=0.000596)`**.
+- Standalone BF16 export (`252/252`, `0` wrappers, SHA-256 `7408587b1fbd8d001d22b779ca079af3276781ce4749532c55c96511af150e8d`).
+- **Result (`results/PB-E008-CAT-RLVR-4B-EVAL.json`):** New all-time `4B` `confirm_think_4096` AIME 2024 record (**`8/30 = 26.7%`**) and combined `4096` Olympiad record (**`36/100`**), while tying the all-time `8192` AMC 2023 record (**`34/40 = 85.0%`**) and lifting `nothink_512` `MBPP 19/25 (76.0%)` above `Base-4B` (`18/25`).
+
+---
+
+## Phase B5 — Full `n=600` Confirmation Summary (`MATH-500 500`, `AIME25 30`, `AIME24 30`, `AMC23 40`)
+
+| Model | Budget | MATH-500 | AIME 2025 | AIME 2024 | AMC 2023 | Olympiad /100 | WT2 PPL (`4096t`, ↓) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `Base-4B` | 4096 | 276/500 (55.2%, 3102t) | 0/30 (0.0%) | 0/30 (0.0%) | 13/40 (32.5%) | 13/100 | 25.5324 |
+| `Base-4B` | 8192 | 395/500 (79.0%, 4156t) | 5/30 (16.7%) | 7/30 (23.3%) | 25/40 (62.5%) | 37/100 | 25.5324 |
+| `4B-SFT-Full` | 4096 | **390/500 (78.0%, 2105t)** | 5/30 (16.7%) | 5/30 (16.7%) | 21/40 (52.5%) | 31/100 | 19.5839 |
+| `4B-SFT-Full` | 8192 | **431/500 (86.2%, 2556t)** | 7/30 (23.3%) | 10/30 (33.3%) | 30/40 (75.0%) | 47/100 | 19.5839 |
+| `4B-RLVR` | 4096 | 386/500 (77.2%, 2187t) | 5/30 (16.7%) | 5/30 (16.7%) | 23/40 (57.5%) | 33/100 | 19.8234 |
+| `4B-RLVR` | 8192 | **431/500 (86.2%, 2670t)** | **12/30 (40.0%)** | 15/30 (50.0%) | 31/40 (77.5%) | 58/100 | 19.8234 |
+| `4B-Final` | 4096 | 384/500 (76.8%, 2079t) | 5/30 (16.7%) | 7/30 (23.3%) | **24/40 (60.0%)** | **36/100** | **19.4856** |
+| `4B-Final` | 8192 | 417/500 (83.4%, 2511t) | 10/30 (33.3%) | 10/30 (33.3%) | **34/40 (85.0%)** | 54/100 | **19.4856** |
+| `4B-Catalyzed` | 4096 | 371/500 (74.2%, 2292t) | 4/30 (13.3%) | 5/30 (16.7%) | 18/40 (45.0%) | 27/100 | 23.0156 |
+| `4B-Catalyzed` | 8192 | 428/500 (85.6%, 2741t) | 10/30 (33.3%) | **16/30 (53.3%)** | 33/40 (82.5%) | **59/100** | 23.0156 |
+| `4B-CatRLVR` | 4096 | 387/500 (77.4%, 2194t) | 5/30 (16.7%) | **8/30 (26.7%)** | 23/40 (57.5%) | **36/100** | 22.9817 |
+| `4B-CatRLVR` | 8192 | 425/500 (85.0%, 2725t) | 10/30 (33.3%) | 14/30 (46.7%) | **34/40 (85.0%)** | 58/100 | 22.9817 |
+| `Base-14B` | 4096 | 298/500 (59.6%, 3016t) | 0/30 (0.0%) | 1/30 (3.3%) | 14/40 (35.0%) | 15/100 | *pending* |
+| `Base-14B` | 8192 | 412/500 (82.4%, 3940t) | 7/30 (23.3%) | 11/30 (36.7%) | 25/40 (62.5%) | 43/100 | *pending* |
+
+*In progress:* `PB-E006-CONFIRM-4B-SFT1` (Spark RTX 3090, `4B-SFT1` WT2 PPL = `19.8735`), `PB-E006-CONFIRM-14B-SFT` (Spark GB10; `4096` done: `MATH 375/500 (75.0%, 2311t) | AIME25 4/30 | AIME24 3/30 | AMC23 19/40`). Next on RTX 3090 after `4B-SFT1`: `PB-E009-SOUP-4B-EVAL` (`0.5 * 4B-RLVR + 0.5 * 4B-CatRLVR`).

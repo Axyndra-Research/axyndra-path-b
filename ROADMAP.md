@@ -1,0 +1,53 @@
+# Axyndra Roadmap
+
+## Active Priority — Complete & Ship Path B First
+Do **not** interrupt or reprioritize active Path B runs until Path B ships:
+- Finish `PB-E008-CAT-RLVR-4B` (Spark RTX 3090) + full `vLLM` evaluation (`exports/Axyndra-4B-R1-CatRLVR`).
+- Finish `PB-E006-CONFIRM-BASE-14B` → `PB-E006-CONFIRM-14B-SFT` (Spark GB10) + any approved Path B confirmation/expansion.
+- Publish **Paper #8** (Zenodo + `Axyndra-Research/axyndra-papers`).
+- Release `Axyndra-Research/axyndra-path-b` `v1.0.0` on GitHub.
+- Upload verified standalone models + Model Cards to HuggingFace.
+- **Hardware constraint:** Keep local RTX 4090 hands-off until the owner confirms it is free (DesktopBig RTX 5070 and Laptop RTX 4060 remain hands-off).
+
+---
+
+## Planned Post-Path-B Roadmap
+**Status for Paths C–F:** `PLANNED` (deferred until Path B ships; no downloads or new jobs started).
+
+### Path C — Catalyzed Multimodal Computer-Use (`Qwen4-35B-A3B-FP8`)
+- **Goal:** Add visual desktop GUI control onto `Qwen4-35B-A3B-FP8` (native `Qwen4MoeForConditionalGeneration` VLM, 3B active params) without regressing math, coding, or chat.
+- **Method:** Dual-LoRA **Catalyzed Finetuning** (`arXiv:2612.34081`) on Spark GB10:
+  - **Phase A:** `FineWeb-Edu` Catalyst LoRA (~100 steps).
+  - **Phase B:** Frozen Catalyst LoRA (active in forward passes) + Task LoRA on language attention/GDN & vision-projector layers via `AutoProcessor` (`pixel_values` + `image_grid_thw`).
+  - **Phase C:** Drop Catalyst LoRA and export only the Task LoRA PEFT adapter (with tunable `lambda`).
+- **Data (curated disk- & pixel-capped subsets first):**
+  - **Stage 1 (GUI Grounding):** `ServiceNow/GroundCUA`, `smolagents/aguvis-stage-1`.
+  - **Stage 2 (Desktop Trajectories):** `xlangai/AgentNet` (OpenCUA), `vyokky/GUI-360`.
+  - **Stage 3 (Optional RLVR):** sandboxed OSWorld / `xlangai/CUA-Gym` verifier-gated rollouts.
+- **Eval Gates:** Frozen GUI grounding (ScreenSpot / ScreenSpot-Pro) + desktop action accuracy + full `Qwen4-35B` math/coding/chat/WT2 PPL zero-regression check.
+
+### Path D — Repo-Scale Coding & Tool-Use via Sandboxed Verifier RLVR
+- **Goal:** Stack autonomous software-engineering & CLI/tool-use capability onto the same `Qwen4-35B-A3B` backbone without losing Path B reasoning or Path C GUI control.
+- **Method:** Catalyzed SFT on multi-turn repo-debugging trajectories (`SWE-bench` / `SWE-smith` / `R2E-Gym` style) → Docker-sandboxed RLVR rewarded directly by unit tests, compilers, and git diffs.
+
+### Path E — Consumer-Hardware Serving Co-Design (Single 24 GB GPU Target)
+- **Goal:** Make the multi-skill `Axyndra-35B-A3B` agent run at interactive SOTA speed on a single consumer 24 GB GPU (RTX 4090 / 3090 / 5090).
+- **Method:**
+  - Reasoning- & grounding-calibrated 4-bit quantization (`MXFP4` / `NVFP4` / `AWQ`) calibrated specifically on `<think>`, code, and `(x, y)` coordinate trajectories.
+  - Custom speculative decoding (`Eagle-3` / lightweight draft head) matched to our post-trained weights for `2x–3x` lossless speedup and deeper test-time compute.
+
+### Path F — Continual Verifier-Gated Self-Improvement ("Sleep Consolidation")
+- **Goal:** Turn a static open-weight model into a continually improving local agent.
+- **Method:** Iterated test-time search + strict verifier filtering (math/code/OSWorld) → periodic Catalyzed Finetuning + light RLVR re-alignment to absorb harder verified trajectories and personal workflows without model collapse or forgetting.
+- **Long-Term Moonshot:** Modular MoE "expert grafting" (adding specialized Catalyzed experts for Math, Code, GUI, and Voice/Audio while keeping active params ~3B/token).
+
+### Companion Track — Pocket Specialist: Catalyzed `Dory2.0-4B` (3D Voxel / Procedural Rendering)
+- **Status:** `PLANNED` (deferred until Path B ships; no downloads or new jobs started).
+- **Target model:** `nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16` (~2.5 GB NVFP4 / ~8 GB BF16, hybrid Gated DeltaProduct + Attention, Elastic Latent Recurrence $K = 1\text{–}4$ loops, 256K context).
+- **Role in Lineup:** Ultra-fast 4B edge/desktop companion alongside the flagship multimodal `Qwen4-35B-A3B` agent.
+- **Goal:** Add flagship **3D voxel / Three.js / WebGL / Blender (`bpy`) procedural scene generation** (plus fast local coding/CLI workflows) without degrading `Dory2.0-4B`'s strong base (`94.6` AIME25 / `65.5` SWE-bench Verified at $K=4$).
+- **Method:**
+  - **Catalyzed SFT (`arXiv:2612.34081`):** Curated, render-verified procedural 3D/voxel scripts with coordinate-first spatial planning in `<think>` (`y = 0` grounding, bounding boxes, `InstancedMesh` composition, lighting, camera framing).
+  - **Render-and-Verify RLVR:** Headless Chromium (Playwright/WebGL) and/or Blender renders 3–4 camera angles per rollout; hybrid reward combines hard deterministic checks (zero JS/WebGL/Python errors, non-blank/framed viewport, `y = 0` grounding, voxel connected-component anti-floating check, minimum geometric complexity) with an offline **multi-view VLM judge** (e.g., `Qwen4-35B-A3B` on Spark GB10).
+  - **Novel Scientific Question:** Test whether Catalyzed Finetuning on a looped latent-recurrence architecture (GDP + Attention) cleanly preserves elastic loop scaling across $K = 1 \to 4$ loops.
+- **Eval Gates:** Render pass rate, programmatic geometry/grounding checks, blind multi-view visual quality rubric (plus `VoxelCodeBench`-style spatial coding tasks), paired with `Dory2.0-4B` math/coding/WT2 PPL retention checks across $K \in \{1, 2, 4\}$ loops.

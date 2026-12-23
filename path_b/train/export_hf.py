@@ -25,6 +25,7 @@ def main() -> int:
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--dtype", default="bfloat16")
+    ap.add_argument("--scale", type=float, default=1.0)
     args = ap.parse_args()
 
     t0 = time.perf_counter()
@@ -35,7 +36,7 @@ def main() -> int:
     sample = next(iter(ck["adapters"].values()))
     mods, names = inject_lora(m, r=int(sample["r"]), alpha=float(sample["alpha"]))
     meta = load_lora_checkpoint(args.ckpt, mods, names)
-    n_merged = merge_lora_weights(m, mods, strict=True)
+    n_merged = merge_lora_weights(m, mods, strict=True, scale=args.scale)
     n_unwrapped = unwrap_merged_lora(m)
     rem = sum(1 for x in m.modules() if isinstance(x, LoRALinear))
     assert rem == 0, f"Expected 0 remaining wrappers, got {rem}"
@@ -48,6 +49,7 @@ def main() -> int:
         "ckpt": args.ckpt,
         "out_dir": str(out_p),
         "n_merged": n_merged,
+        "scale": float(args.scale),
         "n_unwrapped": n_unwrapped,
         "remaining_wrappers": rem,
         "ckpt_meta": meta,
