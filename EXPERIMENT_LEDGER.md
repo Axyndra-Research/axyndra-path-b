@@ -283,6 +283,9 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
   - Beats `4B-R1-RLVR` (`1,454`, **`+34`**), `R2-CatRLVR` (`1,478`, `+10`), `R2-Cat-L075` (`1,472`, `+16`), `R1-Catalyzed` (`1,448`, `+40`), `R2-STD-L075` (`1,435`, `+53`), `Base-4B` (`1,284`, **`+204 / +8.8 pp`**).
   - Breakdown: `GPQA 31.82% (63/198, 2.43× Base @ 3,128.9t)` | **`IFEval 75.05%/82.01% inst (406/541, 862.7t)`** | **`MMLU-Pro 61.70% (617/1000, 1,706.7t)`** | **`HMMT25 10.00% (3/30, ties record!)`** | `HumanEval+ 70.73% (116/164, 1,624.2t)` | **`MBPP+ 74.87% (283/378 — NEW ALL-TIME 4B RECORD!)`**.
 - **Retention:** `WT2 4K=22.9352 | 16K=18.5062 (better than R1-Catalyzed 18.6154!) | mean_kl_vs_r1=0.051734 (5.0× less drift than STD-L075!)`.
+- **`PB-R2-SOUP-4B-QUICK-4090` (`results/PB-R2-SOUP-4B-QUICK-4090.json`, `4,842.99s`, Local RTX 4090):**
+  - `nothink_512 = 110/210 (52.4%)` (`MATH 9/30`, `AIME24 1/30`, `AMC23 5/40`, `GSM8K 48/50 [96.0%]`, `MBPP 16/25`, **`HE 31/35 [88.6%]`**).
+  - `think_2048 = 131/210 (62.4%)` (`MATH 17/30 [1,508.4t]`, `AIME24 1/30`, `AMC23 16/40`, `GSM8K 49/50 [98.0%]`, `MBPP 20/25`, `HE 28/35`). Honest trade-off: `R2-Soup` trades ultra-short `2,048t` sprint (`R2-Cat-L075 148/210`, `R2-CatRLVR 147/210`) for deeper reasoning (`1,508t` vs `1,061t`), unlocking its massive `+31` advantage at `4K+8K` (`933/1,200`).
 - **Follow-Up Rigor Run:** Running **`PB-R2-CAT-L050-4B-CONFIRM-N600`** on Spark RTX 3090 to complete the parent-vs-soup `n=1,200` comparison table for Paper #9 + selecting official **`Axyndra-4B-R2`** HF release.
 
 ---
