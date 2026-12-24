@@ -21,9 +21,78 @@ tags:
 - qwen3
 - axyndra
 - consumer-hardware
+model-index:
+- name: Axyndra-4B-R1-CatRLVR
+  results:
+  - task:
+      type: text-generation
+      name: Mathematical Reasoning (Greedy, Strict Post-</think>)
+    dataset:
+      name: MATH-500 (8192)
+      type: HuggingFaceH4/MATH-500
+    metrics:
+    - type: accuracy
+      value: 85.0
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Mathematical Reasoning (Greedy, Strict Post-</think>)
+    dataset:
+      name: MATH-500 (4096)
+      type: HuggingFaceH4/MATH-500
+    metrics:
+    - type: accuracy
+      value: 77.4
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Olympiad Reasoning (Greedy, Strict Post-</think>)
+    dataset:
+      name: AIME 2024 (4096)
+      type: Maxwell-Jia/AIME_2024
+    metrics:
+    - type: accuracy
+      value: 26.7
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Olympiad Reasoning (Greedy, Strict Post-</think>)
+    dataset:
+      name: AIME 2024 (8192)
+      type: Maxwell-Jia/AIME_2024
+    metrics:
+    - type: accuracy
+      value: 46.7
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Competition Math (Greedy, Strict Post-</think>)
+    dataset:
+      name: AMC 2023 (8192)
+      type: zwhe99/amc23
+    metrics:
+    - type: accuracy
+      value: 85.0
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Language Modeling
+    dataset:
+      name: WikiText-2 (4096 tok)
+      type: Salesforce/wikitext
+    metrics:
+    - type: perplexity
+      value: 22.98
+      name: Perplexity (↓)
 ---
 
 # Axyndra-4B-R1-CatRLVR
+
+> [!NOTE]
+> **Standalone BF16 `safetensors` (`0` LoRA wrappers)** — compatible with `transformers`, `vLLM`, and `SGLang`. First open-weight stack of **Catalyzed Finetuning (`arXiv:2612.34081`) + Adaptive-Budget Thinking RLVR**.
+
+> [!TIP]
+> **Recommended settings:** Best `4096`-token consumer-budget checkpoint in Path B (`AIME 2024 26.7%`, Olympiad `36/100`), tying `8192` `AMC 2023` (`85.0%`). Preprint: [Paper #8 · DOI 10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237).
 
 ![Catalyzed Finetuning and Path B Champions](./assets/axyndra_catalyzed_breakthrough_card.png)
 

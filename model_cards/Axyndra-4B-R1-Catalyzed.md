@@ -19,9 +19,68 @@ tags:
 - qwen3
 - axyndra
 - consumer-hardware
+model-index:
+- name: Axyndra-4B-R1-Catalyzed
+  results:
+  - task:
+      type: text-generation
+      name: Mathematical Reasoning (Greedy, Strict Post-</think>)
+    dataset:
+      name: MATH-500 (8192)
+      type: HuggingFaceH4/MATH-500
+    metrics:
+    - type: accuracy
+      value: 85.6
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Olympiad Reasoning (Greedy, Strict Post-</think>)
+    dataset:
+      name: AIME 2025 (8192)
+      type: MathArena/aime_2025
+    metrics:
+    - type: accuracy
+      value: 33.3
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Olympiad Reasoning (Greedy, Strict Post-</think>)
+    dataset:
+      name: AIME 2024 (8192)
+      type: Maxwell-Jia/AIME_2024
+    metrics:
+    - type: accuracy
+      value: 53.3
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Competition Math (Greedy, Strict Post-</think>)
+    dataset:
+      name: AMC 2023 (8192)
+      type: zwhe99/amc23
+    metrics:
+    - type: accuracy
+      value: 82.5
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Language Modeling
+    dataset:
+      name: WikiText-2 (4096 tok)
+      type: Salesforce/wikitext
+    metrics:
+    - type: perplexity
+      value: 23.02
+      name: Perplexity (↓)
 ---
 
 # Axyndra-4B-R1-Catalyzed
+
+> [!NOTE]
+> **Standalone BF16 `safetensors` (`0` LoRA wrappers)** — pure SFT (`0` RLVR, `0` Anchor-KL) reproducing exact three-phase Catalyzed Finetuning ([`arXiv:2612.34081`](https://arxiv.org/abs/2612.34081)) on `Qwen/Qwen3-4B`.
+
+> [!TIP]
+> **Best operating point:** Use `max_new_tokens=8192` for peak Olympiad performance (**`AIME 2024 53.3%`** and **`59/100`** combined Olympiad — both all-time `4B` records in Path B). Preprint: [Paper #8 · DOI 10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237).
 
 ![Catalyzed Finetuning Breakthrough Card](./assets/axyndra_catalyzed_breakthrough_card.png)
 

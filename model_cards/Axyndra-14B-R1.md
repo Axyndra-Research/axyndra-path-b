@@ -19,9 +19,78 @@ tags:
 - qwen3
 - axyndra
 - consumer-hardware
+model-index:
+- name: Axyndra-14B-R1
+  results:
+  - task:
+      type: text-generation
+      name: Mathematical Reasoning (Greedy, Strict Post-</think>)
+    dataset:
+      name: MATH-500 (8192)
+      type: HuggingFaceH4/MATH-500
+    metrics:
+    - type: accuracy
+      value: 86.8
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Mathematical Reasoning (Greedy, Strict Post-</think>)
+    dataset:
+      name: MATH-500 (4096)
+      type: HuggingFaceH4/MATH-500
+    metrics:
+    - type: accuracy
+      value: 75.0
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Olympiad Reasoning (Greedy, Strict Post-</think>)
+    dataset:
+      name: AIME 2025 (8192)
+      type: MathArena/aime_2025
+    metrics:
+    - type: accuracy
+      value: 33.3
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Olympiad Reasoning (Greedy, Strict Post-</think>)
+    dataset:
+      name: AIME 2024 (8192)
+      type: Maxwell-Jia/AIME_2024
+    metrics:
+    - type: accuracy
+      value: 40.0
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Competition Math (Greedy, Strict Post-</think>)
+    dataset:
+      name: AMC 2023 (8192)
+      type: zwhe99/amc23
+    metrics:
+    - type: accuracy
+      value: 85.0
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Language Modeling
+    dataset:
+      name: WikiText-2 (4096 tok)
+      type: Salesforce/wikitext
+    metrics:
+    - type: perplexity
+      value: 13.74
+      name: Perplexity (↓)
 ---
 
 # Axyndra-14B-R1
+
+> [!NOTE]
+> **Standalone BF16 `safetensors` (`0` LoRA wrappers)** — drop-in compatible with `transformers`, `vLLM`, and `SGLang`. Beats untouched `Qwen/Qwen3-14B` across **all 8/8** `n=600` confirmation cells.
+
+> [!TIP]
+> **Strongest general fluency + math checkpoint in Path B:** Cuts thinking tokens `19–28%` while lowering WikiText-2 PPL from `15.70 → 13.74 (−12.5%)`. Preprint: [Paper #8 · DOI 10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237).
 
 **`axyndra1/Axyndra-14B-R1`** (`Axyndra-14B-R1-SFT`) is a standalone merged BF16 checkpoint fine-tuned from `Qwen/Qwen3-14B` using **Anchor Top-64 KL-regularized concise `DeepSeek-R1` distillation** (`4,800` strictly 13-gram decontaminated traces, `300` steps, `beta_anchor=0.5`, Spark GB10, `$0.00` cloud spend).
 

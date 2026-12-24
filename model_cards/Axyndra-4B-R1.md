@@ -20,9 +20,78 @@ tags:
 - qwen3
 - axyndra
 - consumer-hardware
+model-index:
+- name: Axyndra-4B-R1
+  results:
+  - task:
+      type: text-generation
+      name: Mathematical Reasoning (Greedy, Strict Post-</think>)
+    dataset:
+      name: MATH-500 (8192)
+      type: HuggingFaceH4/MATH-500
+    metrics:
+    - type: accuracy
+      value: 86.2
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Mathematical Reasoning (Greedy, Strict Post-</think>)
+    dataset:
+      name: MATH-500 (4096)
+      type: HuggingFaceH4/MATH-500
+    metrics:
+    - type: accuracy
+      value: 77.2
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Olympiad Reasoning (Greedy, Strict Post-</think>)
+    dataset:
+      name: AIME 2025 (8192)
+      type: MathArena/aime_2025
+    metrics:
+    - type: accuracy
+      value: 40.0
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Olympiad Reasoning (Greedy, Strict Post-</think>)
+    dataset:
+      name: AIME 2024 (8192)
+      type: Maxwell-Jia/AIME_2024
+    metrics:
+    - type: accuracy
+      value: 50.0
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Competition Math (Greedy, Strict Post-</think>)
+    dataset:
+      name: AMC 2023 (8192)
+      type: zwhe99/amc23
+    metrics:
+    - type: accuracy
+      value: 77.5
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Language Modeling
+    dataset:
+      name: WikiText-2 (4096 tok)
+      type: Salesforce/wikitext
+    metrics:
+    - type: perplexity
+      value: 19.82
+      name: Perplexity (↓)
 ---
 
 # Axyndra-4B-R1 *(Flagship `4B-RLVR`)*
+
+> [!NOTE]
+> **Standalone BF16 `safetensors` (`0` LoRA wrappers)** — drop-in compatible with `transformers`, `vLLM`, `SGLang`, and `llama.cpp` conversion. Trained end-to-end on consumer hardware (`$0.00` cloud spend).
+
+> [!TIP]
+> **Recommended settings:** `enable_thinking=True`, `max_new_tokens=4096` (fast daily driver, `+22.0 pp` vs Base MATH-500) or `8192` (deep Olympiad mode, `2.4×` AIME 2025). Preprint: [Paper #8 · DOI 10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237).
 
 ![Axyndra-4B-R1 Hero Launch Card](./assets/axyndra_4b_hero_launch_card.png)
 

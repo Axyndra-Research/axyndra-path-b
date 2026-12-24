@@ -20,9 +20,68 @@ tags:
 - rlvr
 - qwen3
 - axyndra
+model-index:
+- name: Axyndra-4B-R1-Soup
+  results:
+  - task:
+      type: text-generation
+      name: Mathematical Reasoning (Greedy, Strict Post-</think>)
+    dataset:
+      name: MATH-500 (8192)
+      type: HuggingFaceH4/MATH-500
+    metrics:
+    - type: accuracy
+      value: 86.0
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Olympiad Reasoning (Greedy, Strict Post-</think>)
+    dataset:
+      name: AIME 2024 (8192)
+      type: Maxwell-Jia/AIME_2024
+    metrics:
+    - type: accuracy
+      value: 50.0
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Competition Math (Greedy, Strict Post-</think>)
+    dataset:
+      name: AMC 2023 (8192)
+      type: zwhe99/amc23
+    metrics:
+    - type: accuracy
+      value: 82.5
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Code Generation (Greedy, think_2048)
+    dataset:
+      name: HumanEval Dev (35)
+      type: openai/openai_humaneval
+    metrics:
+    - type: accuracy
+      value: 85.7
+      name: Pass@1 (%)
+  - task:
+      type: text-generation
+      name: Language Modeling
+    dataset:
+      name: WikiText-2 (4096 tok)
+      type: Salesforce/wikitext
+    metrics:
+    - type: perplexity
+      value: 21.16
+      name: Perplexity (↓)
 ---
 
 # Axyndra-4B-R1-Soup
+
+> [!NOTE]
+> **Standalone BF16 `safetensors` (`0` LoRA wrappers)** — exact 50/50 linear weight soup of `Axyndra-4B-R1` (Anchor-KL + RLVR) and `Axyndra-4B-R1-CatRLVR` (Catalyzed + RLVR), demonstrating zero mode barrier.
+
+> [!TIP]
+> **Best all-rounder `4B`:** Highest `think_2048` coding (`HumanEval 85.7%`, `30/35`), lowest `8192 MATH-500` truncations (`38/500`), and balanced `WT2 PPL 21.16`. Preprint: [Paper #8 · DOI 10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237).
 
 **`axyndra1/Axyndra-4B-R1-Soup`** is a zero-cost **50/50 BF16 weight-space model soup** averaging all `398/398` tensors (in FP32, cast back to BF16) of:
 - `0.5 ×` [`axyndra1/Axyndra-4B-R1`](https://huggingface.co/axyndra1/Axyndra-4B-R1) (Anchor-KL SFT + Adaptive-Budget RLVR)

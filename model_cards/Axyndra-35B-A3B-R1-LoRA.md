@@ -19,13 +19,58 @@ tags:
 - regime-boundary
 - axyndra
 - research-artifact
+model-index:
+- name: Axyndra-35B-A3B-R1-LoRA
+  results:
+  - task:
+      type: text-generation
+      name: Mathematical Reasoning (Greedy, think_2048 Dev)
+    dataset:
+      name: MATH-500 Dev L3-L5 (30)
+      type: HuggingFaceH4/MATH-500
+    metrics:
+    - type: accuracy
+      value: 80.0
+      name: Accuracy (%)
+  - task:
+      type: text-generation
+      name: Code Generation (Greedy, think_2048 Dev)
+    dataset:
+      name: MBPP Dev (25)
+      type: google-research-datasets/mbpp
+    metrics:
+    - type: accuracy
+      value: 96.0
+      name: Pass@1 (%)
+  - task:
+      type: text-generation
+      name: Code Generation (Greedy, think_2048 Dev)
+    dataset:
+      name: HumanEval Dev (35)
+      type: openai/openai_humaneval
+    metrics:
+    - type: accuracy
+      value: 97.1
+      name: Pass@1 (%)
+  - task:
+      type: text-generation
+      name: Language Modeling
+    dataset:
+      name: WikiText-2 (4096 tok)
+      type: Salesforce/wikitext
+    metrics:
+    - type: perplexity
+      value: 11.35
+      name: Perplexity (↓)
 ---
 
 # Axyndra-35B-A3B-R1-LoRA *(Honest Regime-Boundary Research Artifact)*
 
-**`axyndra1/Axyndra-35B-A3B-R1-LoRA`** is a PEFT LoRA adapter (`r=32, alpha=64`, `100` hybrid attention + Gated DeltaNet layers) trained for `200` steps (`3,200` strictly 13-gram decontaminated concise `DeepSeek-R1` traces) on `Qwen/Qwen4-35B-A3B-FP8` using DGX Spark GB10 (`peak=58.66 GiB`, `9h08m`, `$0.00` cloud spend).
+> [!NOTE]
+> **PEFT LoRA adapter** (`r=32, alpha=64`, `100` hybrid attention + Gated DeltaNet layers) for `Qwen/Qwen4-35B-A3B-FP8`. Compatible with `peft` + `transformers` (`trust_remote_code=True`).
 
-> **Research Disclosure — Honest Regime Boundary:** This adapter is published transparently to document **where off-policy `DeepSeek-R1` SFT stops helping**. It improves **fluency (`WT2 PPL −7.0%`), chat NLL (`−17.1%`), `think_2048` `MATH-500 dev`, and `MBPP`**, while **slightly regressing `think_4096` Olympiad math** because `Qwen4-35B-A3B-FP8`'s native reasoning is already shorter and sharper than off-policy R1 traces.
+> [!IMPORTANT]
+> **Honest Regime Boundary Disclosure:** This adapter is published transparently to document **where off-policy `DeepSeek-R1` SFT stops helping**. It improves **fluency (`WT2 PPL −7.0%`), chat NLL (`−17.1%`), `think_2048` `MATH-500 dev`, and `MBPP`**, while **slightly regressing `think_4096` Olympiad math** because `Qwen4-35B-A3B-FP8`'s native reasoning is already shorter and sharper than off-policy R1 traces. Preprint: [Paper #8 · DOI 10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237).
 
 > **Paper #8 (Zenodo DOI):** [10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237) · **Code & Ledger:** [Axyndra-Research/axyndra-path-b (`v1.0.0`)](https://github.com/Axyndra-Research/axyndra-path-b) · **All Path B Models:** [huggingface.co/axyndra1](https://huggingface.co/axyndra1)
 
