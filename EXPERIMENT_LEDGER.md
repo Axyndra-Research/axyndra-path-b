@@ -222,3 +222,12 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
   - `HumanEval dev`: `29/35 (82.9%, t=5, 1,036.5t)` vs **`CAT 33/35 (94.3%, +11.4 pp!)`**
 - **Key Dissociation:** Lower raw NLL/WT2 PPL (`STD-L075`) reflects tighter style absorption, NOT superior reasoning/coding — **`CAT-L075` beats `STD-L075` on `4/6` suites (`0` losses, `+12/210`)**.
 - **`nothink_512` (`results/PB-R2-STD-L075-4B-NOTHINK-4090.json`, `241.41s`):** **`108/210 (51.4%)`** vs **`CAT-L075 112/210 (53.3%, +4!)`**: `MATH 11/30 | AIME24 1/30 | AMC23 6/40 (-5 pp vs CAT 8/40) | GSM8K 47/50 | MBPP 13/25 (52.0%, -16.0 pp forgetting vs CAT 17/25 & R1 18/25!) | HE 30/35`. **Combined `think_2048 + nothink_512`:** **`CAT-L075 260/420 (61.9%)` vs `STD-L075 244/420 (58.1%, +16 / +3.8 pp)`**.
+
+---
+
+## Round-2 RLVR Stack — `PB-R2-CATRLVR-4B` (2026-12-24, Preregistered)
+
+### `PB-R2-CATRLVR-4B` (Local RTX 4090)
+- **Hypothesis:** Stacking `120` updates of Adaptive-Budget Thinking DAPO/GRPO RLVR (`max_new_tokens=2560`, `sweet_spot_tokens=1600`, `beta_kl=0.04`, `beta_anchor=0.5`, `r=16/alpha=32`, `lr=1.5e-5`, `seed=20261224`) directly onto **`exports/Axyndra-4B-R2-Cat-L075`** recovers `8,192t` Olympiad / `MATH-500` headroom (currently ultra-short at `1,646t`) while preserving `L075`'s all-time `4,096t` record (`439/600 = 73.2%`), `think_2048` record (`148/210 = 70.5%`), and Tier 1 coding/MMLU-Pro gains (`HumanEval+ 73.8%`, `MMLU-Pro 61.8%`).
+- **Control & Resource Limit:** Direct comparison vs `R2-Cat-L075` (`899/1,200`), `R1-CatRLVR` (`906/1,200`), `4B-RLVR` (`908/1,200`), and `14B-SFT` (`891/1,200`). Local RTX 4090 (`index 1`, `24 GB`), KL early-stop guard `mean_kl > 0.05`.
+- **Decision Gate:** Target `> 910/1,200` on `n=600` confirmation (`4096 + 8192`) while retaining `>= 425/600` at `4,096t` and `HumanEval+ >= 71%`.
