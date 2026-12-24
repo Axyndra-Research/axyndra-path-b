@@ -1,0 +1,64 @@
+{
+  "run_id": "PB-R2-CATRLVR-4B",
+  "model": "exports/Axyndra-4B-R2-Cat-L075",
+  "gpu": {
+    "device_index": 0,
+    "name": "NVIDIA GeForce RTX 3090",
+    "total_gib": 23.559,
+    "compute_cap": "8.6",
+    "cuda_visible_devices": null
+  },
+  "peak_vram": {
+    "alloc_gib": 8.0006,
+    "peak_alloc_gib": 10.7235,
+    "reserved_gib": 8.5684
+  },
+  "n_updated": 120,
+  "n_skipped": 115,
+  "n_attempts": 235,
+  "active_rate": 0.5106,
+  "mean_reward_all": 0.5669,
+  "mean_acc_all": 0.5277,
+  "mean_k3_kl": 0.000298,
+  "mean_anchor_kl": 0.003646,
+  "final_delta_w_frob": 0.50866,
+  "stopped_early": false,
+  "stop_reason": "",
+  "retention_history": [
+    {
+      "upd": 0,
+      "nll": 1.76038,
+      "mean_kl": 0.0,
+      "max_kl": 0.0
+    },
+    {
+      "upd": 40,
+      "nll": 1.75039,
+      "mean_kl": 0.000567,
+      "max_kl": 0.001094
+    },
+    {
+      "upd": 80,
+      "nll": 1.75795,
+      "mean_kl": 0.000542,
+      "max_kl": 0.001349
+    },
+    {
+      "upd": 120,
+      "nll": 1.75221,
+      "mean_kl": 0.000589,
+      "max_kl": 0.00181
+    }
+  ],
+  "export_info": {
+    "export_dir": "exports/Axyndra-4B-R2-CatRLVR",
+    "n_merged": 252,
+    "n_unwrapped": 252,
+    "remaining_wrappers": 0,
+    "safetensors_sha256": {
+      "model.safetensors": "d54ddf9a55cb66c98182c14f3520e978d50fe5aa37f5cc4f781040590095f25d"
+    }
+  },
+  "elapsed_sec": 13064.35,
+  "created_utc": "2026-12-24T16:17:06Z"
+}
