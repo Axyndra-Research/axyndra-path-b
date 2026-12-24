@@ -1,0 +1,24 @@
+{
+  "namespace": "Axyndra-Research",
+  "elapsed_sec": 4712.02,
+  "repos": [
+    {
+      "repo_id": "Axyndra-Research/Axyndra-4B-R2",
+      "export_dir": "exports/Axyndra-4B-R2-Soup",
+      "commit_url": "https://huggingface.co/Axyndra-Research/Axyndra-4B-R2/commit/cb6d1b8f85a220e297d3312272f633357a94f7e7",
+      "elapsed_sec": 12.75
+    },
+    {
+      "repo_id": "Axyndra-Research/Axyndra-4B-R2-CatRLVR",
+      "export_dir": "exports/Axyndra-4B-R2-CatRLVR",
+      "commit_url": "https://huggingface.co/Axyndra-Research/Axyndra-4B-R2-CatRLVR/commit/93a6c65d21b46303d62a8466300ac2d4ae3ae117",
+      "elapsed_sec": 695.51
+    },
+    {
+      "repo_id": "Axyndra-Research/Axyndra-4B-R2-Cat-L050",
+      "export_dir": "exports/Axyndra-4B-R2-Cat-L050",
+      "commit_url": "https://huggingface.co/Axyndra-Research/Axyndra-4B-R2-Cat-L050/commit/74f0a162906bedf5f9345bd8648d1ab8978730f4",
+      "elapsed_sec": 4003.19
+    }
+  ]
+}
