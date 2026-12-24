@@ -1,0 +1,71 @@
+{
+  "run_id": "PB-R2-OF10K-HELDOUT-NLL-APPLES-201K-4090",
+  "n_kept": 250,
+  "n_tokens": 201230,
+  "models": {
+    "R1-Catalyzed": {
+      "of10k_heldout_nll": 1.64483,
+      "of10k_heldout_ppl": 5.1801,
+      "n_tokens": 201230,
+      "by_domain": {
+        "ai_research": 1.5786,
+        "calibration_style": 1.2813,
+        "cyber": 1.4349,
+        "engineering_swe": 1.2325,
+        "kernel": 1.8675,
+        "low_refusal_aligned": 2.3449,
+        "ml_math": 1.4507,
+        "omniscience_cal": 1.8317,
+        "terminal_code": 1.8022
+      }
+    },
+    "R2-Cat-L050": {
+      "of10k_heldout_nll": 1.45858,
+      "of10k_heldout_ppl": 4.2998,
+      "n_tokens": 201230,
+      "by_domain": {
+        "ai_research": 1.3448,
+        "calibration_style": 1.1733,
+        "cyber": 1.3646,
+        "engineering_swe": 1.128,
+        "kernel": 1.7119,
+        "low_refusal_aligned": 2.2745,
+        "ml_math": 1.2498,
+        "omniscience_cal": 1.6971,
+        "terminal_code": 1.6377
+      }
+    },
+    "R2-Cat-L075": {
+      "of10k_heldout_nll": 1.36162,
+      "of10k_heldout_ppl": 3.9025,
+      "n_tokens": 201230,
+      "by_domain": {
+        "ai_research": 1.2208,
+        "calibration_style": 1.1152,
+        "cyber": 1.3349,
+        "engineering_swe": 1.0762,
+        "kernel": 1.6352,
+        "low_refusal_aligned": 2.2374,
+        "ml_math": 1.1466,
+        "omniscience_cal": 1.6211,
+        "terminal_code": 1.552
+      }
+    },
+    "R2-Cat-L100": {
+      "of10k_heldout_nll": 1.2999,
+      "of10k_heldout_ppl": 3.6689,
+      "n_tokens": 201230,
+      "by_domain": {
+        "ai_research": 1.1416,
+        "calibration_style": 1.0783,
+        "cyber": 1.3198,
+        "engineering_swe": 1.0403,
+        "kernel": 1.5819,
+        "low_refusal_aligned": 2.2024,
+        "ml_math": 1.0849,
+        "omniscience_cal": 1.5784,
+        "terminal_code": 1.4954
+      }
+    }
+  }
+}

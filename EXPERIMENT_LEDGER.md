@@ -199,3 +199,9 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
   - **`4B-R2-Cat-L050` (`λ=0.50`):** **`ppl_4096 = 22.9022` (`-0.015` better!)** | **`ppl_16384 = 18.4894` (`-0.126` better!)**
   - **`4B-R2-Cat-L075` (`λ=0.75`):** `ppl_4096 = 23.0878` (`+0.170`) | **`ppl_16384 = 18.5734` (`-0.042` better than R1!)**
   - `4B-R2-Cat-L100` (`λ=1.00`): `ppl_4096 = 23.4069` (`+0.490`) | `ppl_16384 = 18.7858` (`+0.170`)
+- **`PB-R2-OF10K-HELDOUT-NLL-APPLES-201K-4090` (`results/PB-R2-OF10K-HELDOUT-NLL-APPLES-201K-4090.json`, exact `250` items / `201,230` unseen assistant tokens):**
+  - `λ=0.00` (`R1-Catalyzed`): `NLL = 1.64483 | PPL = 5.1801`
+  - `λ=0.50` (`R2-Cat-L050`): `NLL = 1.45858 | PPL = 4.2998` (`-17.0%` PPL)
+  - **`λ=0.75` (`R2-Cat-L075`):** **`NLL = 1.36162 | PPL = 3.9025` (`-24.7%` PPL, 82% of L100 gain + negative WT2 forgetting!)**
+  - `λ=1.00` (`R2-Cat-L100`): `NLL = 1.29990 | PPL = 3.6689` (`-29.2%` PPL)
+- **`PB-R2-CAT-L075-4B-NOTHINK-4090` (`results/PB-R2-CAT-L075-4B-NOTHINK-4090.json`, `270.0s`):** `MATH dev 10/30 (33.3%) | AIME24 1/30 (3.3%, beats Base-4B/14B 0/30) | AMC23 8/40 (20.0%, +7.5 pp vs Base-4B/14B!) | GSM8K 46/50 (92.0%, trunc=0) | MBPP 17/25 (68.0%, trunc=0) | HumanEval 30/35 (85.7%, zero regression)` (`112/210 = 53.3%`).
