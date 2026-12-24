@@ -258,7 +258,18 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
 - **Verified Training Result:** `n_updated=120`, `n_skipped=115`, `n_attempts=235` (**`active_rate=0.5106`**), `mean_reward_all=0.5669`, `mean_acc_all=0.5277`, `mean_k3_kl=0.000298`, `mean_anchor_kl=0.003646`, `final_delta_w_frob=0.50866`, `stopped_early=false`, `peak_alloc_gib=10.7235 GiB`, `reserved_gib=8.5684 GiB`.
 - **Retention History (held-out):** `upd 0: nll=1.76038, kl=0.0` → `upd 40: nll=1.75039, mean_kl=0.000567` → `upd 80: nll=1.75795, mean_kl=0.000542` → **`upd 120: nll=1.75221 (better than Step-0!), mean_kl=0.000589 (85× below 0.05 guardrail!), max_kl=0.00181`**.
 - **Export:** `exports/Axyndra-4B-R2-CatRLVR` (`n_merged=252, n_unwrapped=252, remaining_wrappers=0`, `model.safetensors` `sha256=d54ddf9a55cb66c98182c14f3520e978d50fe5aa37f5cc4f781040590095f25d`).
-- **Next Gate:** Running `PB-R2-CATRLVR-4B-CONFIRM-N600` (`confirm_think_4096,confirm_think_8192`) + `PB-R2-CATRLVR-4B-TIER1-4096` (`2,311` items) on Spark RTX 3090 vLLM (`path-b-r2-catrlvr-eval`).
+- **`PB-R2-CATRLVR-4B-CONFIRM-N600` (`results/PB-R2-CATRLVR-4B-CONFIRM-N600.json`, `2,246.08s`, Spark RTX 3090 vLLM):**
+  - `confirm_think_4096`: **`436/600 (72.67%)`** (`MATH-500 401/500 [80.2%, t=50, 1,332.3t]`, `AIME25 5/30 [16.7%]`, `AIME24 4/30 [13.3%]`, `AMC23 26/40 [65.0%]`).
+  - `confirm_think_8192`: **`466/600 (77.67%, +6 vs R2-Cat-L075!)`** (`MATH-500 418/500 [83.6%, t=19, 1,526.7t — +5 solved @ -119t!]`, **`AIME25 9/30 [30.0%]`**, **`AIME24 13/30 [43.3% — NEW ALL-TIME 4B RECORD!]`**, `AMC23 26/40 [65.0%]`).
+  - **Combined `n=1,200`: `902/1,200 (75.17%)`** (beats `R2-Cat-L075` `899`, `14B-SFT` `891`, `R1-Catalyzed` `885`, `Base-14B` `768`, `R2-STD-L075` `740`, `Base-4B` `721`).
+- **`PB-R2-CATRLVR-4B-TIER1-4096` (`results/PB-R2-CATRLVR-4B-TIER1-4096.json`, `2,338.87s`, Spark RTX 3090 vLLM):**
+  - **`1,478/2,311 (63.96%)`** — beats `R2-Cat-L075` (`1,472`), `4B-R1-RLVR` (`1,454`, `+24`), `R1-Catalyzed` (`1,448`, `+30`), `R2-STD-L075` (`1,435`, `+43`), `Base-4B` (`1,284`, `+194` / `+8.4 pp`)!
+  - Breakdown: **`GPQA 33.33% (66/198, +4.0 pp vs L075, 2.54x Base @ 2,493t)`** | `IFEval 73.57%/81.18% inst (398/541, 823t)` | `MMLU-Pro 61.20% (612/1000, 1,352t)` | **`HMMT25 10.00% (3/30, ties all-time 4B record!)`** | `HumanEval+ 71.95% (118/164, 1,577t)` | **`MBPP+ 74.34% (281/378, NEW ALL-TIME 4B RECORD!)`**.
+
+### `PB-R2-SOUP-4B` — Linear Weight Soup `0.5 * R2-Cat-L050 + 0.5 * R2-CatRLVR` (Spark RTX 3090 — Preregistered)
+- **Hypothesis:** Because `Axyndra-4B-R2-Cat-L050` (`1,497/2,311` Tier 1 champion) and `Axyndra-4B-R2-CatRLVR` (`902/1,200` math + `1,478/2,311` Tier 1) share the exact `Axyndra-4B-R1-Catalyzed` ancestor, a `0.5/0.5` FP32 linear weight soup (`exports/Axyndra-4B-R2-Soup`) yields a single unified `Axyndra-4B-R2` flagship matching or beating both parents on the `(n=1,200 math, n=2,311 Tier 1)` Pareto frontier.
+- **Resource Limit:** Spark RTX 3090 (`device=0`, `vllm/vllm-openai:v0.27.1-aarch64`).
+- **Decision Gate:** Compare directly vs `R2-Cat-L050`, `R2-Cat-L075`, `R2-CatRLVR`, and `4B-R1-RLVR` to select the official `Axyndra-4B-R2` HuggingFace release candidate (also running `PB-R2-CATRLVR-4B-QUICK` on `nothink_512,think_2048` in the same batch).
 
 ---
 
