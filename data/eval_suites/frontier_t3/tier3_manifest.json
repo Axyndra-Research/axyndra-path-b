@@ -22,8 +22,40 @@
     "sha256": "8b107313a1cec2bde1b7f30d36d2b0c1d167ffff197c14228ace76834ced2c79"
   },
   "hle": {
-    "status": "needs_1click_hf_accept",
-    "url": "https://huggingface.co/datasets/cais/hle",
-    "error_type": "GatedRepoError"
-  }
+    "status": "downloaded",
+    "n_total": 2500,
+    "n_text_only": 2158,
+    "n_multimodal": 342,
+    "by_category_total": {
+      "Biology/Medicine": 280,
+      "Chemistry": 165,
+      "Computer Science/AI": 241,
+      "Engineering": 111,
+      "Humanities/Social Science": 219,
+      "Math": 1021,
+      "Other": 233,
+      "Physics": 230
+    },
+    "by_category_text": {
+      "Biology/Medicine": 222,
+      "Chemistry": 101,
+      "Computer Science/AI": 224,
+      "Engineering": 64,
+      "Humanities/Social Science": 193,
+      "Math": 976,
+      "Other": 176,
+      "Physics": 202
+    },
+    "text_only": {
+      "file": "C:\\Users\\chris\\Desktop\\Axyndra Research\\axyndra-path-b\\data\\eval_suites\\frontier_t3\\hle_text.json",
+      "n": 2158,
+      "sha256": "96630b2ed2dc414b9c3d802a5742272e7e996c3ee08d097f4b85acaf54a8c315"
+    },
+    "meta": {
+      "file": "C:\\Users\\chris\\Desktop\\Axyndra Research\\axyndra-path-b\\data\\eval_suites\\frontier_t3\\hle_meta.json",
+      "n": 2500,
+      "sha256": "2e921b17eb3401bbd9427215988f02c2c7df0da8c6475e912f1a9574ddd3c5a8"
+    }
+  },
+  "updated_utc": "2026-12-24T04:41:02Z"
 }
