@@ -1,0 +1,23 @@
+{
+  "run_id": "PB-R2-LAMBDA-SWEEP-WT2-PPL-4090",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "cuda_visible_devices": "1",
+  "seq_len": 256,
+  "n_chunks_4096": 16,
+  "n_tokens_4096": 4096,
+  "n_chunks_16384": 64,
+  "n_tokens_16384": 16384,
+  "results_4096": {
+    "4B-R1-Catalyzed": 22.9174,
+    "4B-R2-Cat-L050": 22.9022,
+    "4B-R2-Cat-L075": 23.0878,
+    "4B-R2-Cat-L100": 23.4069
+  },
+  "results_16384": {
+    "4B-R1-Catalyzed": 18.6154,
+    "4B-R2-Cat-L050": 18.4894,
+    "4B-R2-Cat-L075": 18.5734,
+    "4B-R2-Cat-L100": 18.7858
+  },
+  "elapsed_sec": 48.8
+}
