@@ -1,0 +1,105 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\title{\textbf{Continual Catalyzed Finetuning and Weight-Space Synergy:\\A Universal $\lambda = 0.75$ Optimum and Super-Additive Model Souping\\for Consumer-Hardware Reasoning Models}}
+\author{Christopher Aleman\\Axyndra Research\\\small\texttt{axyndra-path-b} Technical Report (Paper \#9, Path B Round-2)}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Standard supervised finetuning (SFT) on new frontier reasoning traces repeatedly degrades already post-trained models even when perplexity and held-out teacher NLL improve. Building on Axyndra Path B v1.0 (Paper \#8), we study \textbf{Continual Catalyzed Finetuning} (\texttt{arXiv:2612.34081}) across a second round of post-training using \texttt{OpenFrontier-10K} (\texttt{9,525} strictly 13-gram decontaminated traces, \texttt{overlap=0}), executed completely offline at \textbf{\$0.00 cloud spend} on consumer GPUs (RTX\,4090, Spark RTX\,3090, and Spark GB10).
+
+We report four headline empirical findings: (1)~\textbf{Universal $\lambda = 0.75$ Inverted-U Law:} A sub-unit transplant scale $\lambda = 0.75$ peaks sharply on \emph{two unrelated architectures and modalities}---\texttt{Qwen3-4B} reasoning (\texttt{think\_2048}: \texttt{115$\to$124$\to$134$\to$\textbf{148}$\to$100/210}) and \texttt{Qwen4-35B-A3B-FP8} VLM desktop GUI grounding (\texttt{ScreenSpot-Pro dev300}: \texttt{35.33\%$\to$36.00\%$\to$\textbf{38.33\%}$\to$35.33\%}). (2)~\textbf{Loss--Capability Dissociation:} Under an exact matched $\lambda=0.75$ control on identical base, data, and seed, standard SFT (\texttt{R2-STD-L075}) attains \emph{lower} held-out \texttt{OpenFrontier-10K} NLL (\texttt{1.21} vs.\ \texttt{1.36}) and \texttt{WT2 16K PPL} (\texttt{15.57} vs.\ \texttt{18.57}) yet \emph{collapses} by \texttt{$-$145/1,200} problems (\texttt{740/1,200 = 61.7\%}, \texttt{KL=0.258}), whereas Catalyzed Finetuning (\texttt{R2-CAT-L075}) sweeps all 8/8 confirmation cells (\texttt{899/1,200 = 74.9\%}, \textbf{+159/+13.3\,pp}, \texttt{$-$57.1\%} KL drift). (3)~\textbf{Stackable Verifier RLVR:} Running 120 updates of Adaptive-Budget GRPO on \texttt{R2-CAT-L075} (\texttt{Axyndra-4B-R2-CatRLVR}) lifts confirmation to \texttt{902/1,200 (75.2\%)} and Tier~1 to \texttt{1,478/2,311 (64.0\%)} with held-out \texttt{mean\_kl = 0.000589}. (4)~\textbf{Super-Additive Weight-Space Synergy:} An equal FP32 linear soup (\textbf{\texttt{Axyndra-4B-R2}} = \texttt{0.5$\cdot$R2-Cat-L050 + 0.5$\cdot$R2-CatRLVR}) decisively beats \emph{both} parents on \emph{both} token budgets (\texttt{4K: 451/600} vs.\ \texttt{419/436}; \texttt{8K: 482/600} vs.\ \texttt{477/466}), setting an all-time Axyndra 4B record of \textbf{\texttt{933/1,200 (77.8\%)}} (\texttt{MATH-500 85.2\%}, \texttt{AMC\,2023 85.0\%}, \texttt{AIME\,2024 46.7\%}) and \textbf{\texttt{1,488/2,311 (64.4\%)}} on frozen Tier~1 (\texttt{MBPP+ 74.9\%} record), beating \texttt{14B-SFT} by \texttt{+42} math problems with \texttt{5.0$\times$} lower KL drift than standard SFT and improved \texttt{WT2 16K PPL} (\texttt{18.51} vs.\ \texttt{18.62}).
+\end{abstract}
+
+\section{Introduction}
+Continuing to post-train an already capable reasoning checkpoint creates a sharp stability--plasticity dilemma: standard finetuning absorbs the new teacher style rapidly (driving token-level NLL down) while silently eroding previously consolidated reasoning circuits and inflating KL drift. Paper \#8 established that single-round \textbf{Catalyzed Finetuning} (\texttt{arXiv:2612.34081}) matches or surpasses Anchor-KL SFT on \texttt{Qwen3-4B}. In Paper \#9, we ask three sharper questions:
+\begin{enumerate}
+  \item Can Catalyzed Finetuning be \emph{iterated} for a second round on a harder multi-domain frontier corpus (\texttt{OpenFrontier-10K}) without collapsing prior Round-1 reasoning?
+  \item Does the transplant scale $\lambda$ exhibit a predictable, transferable optimum across architectures and modalities?
+  \item Can independently tuned Round-2 Catalyzed and Catalyzed+RLVR checkpoints sharing the same ancestor be merged via linear weight-space souping for \emph{super-additive} gains rather than mere interpolation?
+\end{enumerate}
+
+\section{Experimental Protocol and Zero-Leakage Audits}
+\textbf{Data.} Round-2 reasoning uses \texttt{aimar00/OpenFrontier-10K}, strictly filtered under exact normalized text and 13-gram overlap against \texttt{MATH-500}, \texttt{AIME\,2024}, \texttt{AIME\,2025}, \texttt{AMC\,2023}, \texttt{GSM8K}, \texttt{HumanEval}, \texttt{MBPP}, and sealed confirmation splits (\texttt{26} contaminated rows dropped; \texttt{overlap\_count\_after\_filter = 0}; \texttt{9,525} train / \texttt{500} held-out, \texttt{sha256: 2dfbbd17...}). Cross-architecture GUI validation (\texttt{PC-E003}) uses \texttt{stage2\_combined\_functional\_v1.jsonl} (\texttt{n=13,454}, \texttt{overlap=0} across all \texttt{1,581} \texttt{ScreenSpot-Pro} and \texttt{1,272} \texttt{ScreenSpot-v2} items; \texttt{screenspot\_pro\_confirm\_sealed.jsonl} \texttt{n=1,281} kept strictly sealed).
+
+\textbf{Evaluation.} All math confirmation runs (\texttt{n=600} per budget, \texttt{n=1,200} combined) and frozen Tier~1 runs (\texttt{n=2,311}, \texttt{thinking=ON}, \texttt{4,096} tokens) execute with deterministic greedy decoding (\texttt{temperature=0.0}) and strict post-\texttt{</think>} parsing in \texttt{vLLM v0.27.1}. Perplexity and KL retention (\texttt{WT2 4K/16K}, 8-probe chat KL vs.\ \texttt{R1-Catalyzed}, and held-out \texttt{OF10K} \texttt{201,230} unseen tokens) are measured identically in a single unified script (\texttt{PB-R2-FINAL-UNIFIED-METRICS-4090}).
+
+\section{Universal $\lambda = 0.75$ Optimum and Loss--Capability Dissociation}
+Figure~\ref{fig:lambda} summarizes our two core mechanistic findings. First, sweeping transplant scale $\lambda$ reveals a crisp inverted-U curve peaking identically at \textbf{$\lambda = 0.75$} on both:
+\begin{itemize}
+  \item \textbf{\texttt{Qwen3-4B} (\texttt{OpenFrontier-10K}, \texttt{think\_2048 / 210}):} \texttt{115 (54.8\%)} at $\lambda=0.00 \to \texttt{124 (59.0\%)}$ at $\lambda=0.50 \to \texttt{134 (63.8\%)}$ at $\lambda=0.625 \to \textbf{\texttt{148 (70.5\%)}}$ at $\lambda=0.75 \to \texttt{100 (47.6\%)}$ at $\lambda=1.00$. At $\lambda=0.75$, \texttt{4B} unlocks \texttt{AIME\,2024 = 3/30} at only \texttt{2,048} tokens and \texttt{HumanEval = 33/35 (94.3\%)}.
+  \item \textbf{\texttt{Qwen4-35B-A3B-FP8} VLM (\texttt{PC-E003}, \texttt{ScreenSpot-Pro dev300}):} \texttt{106 (35.33\%)} at $\lambda=0.00 \to \texttt{108 (36.00\%)}$ at $\lambda=0.50 \to \textbf{\texttt{115 (38.33\%)}}$ at $\lambda=0.75 \to \texttt{106 (35.33\%)}$ at $\lambda=1.00$, alongside \texttt{ScreenSpot-v2 Desktop = 321/334 (96.11\%, $-$31.6\% errors)} and \textbf{3-for-3 retention gate passes} (\texttt{WT2 4K: $-$1.32\%}, \texttt{16K: $-$0.26\%}, \texttt{mean\_kl = 0.0241}).
+\end{itemize}
+
+Second, our exact matched $\lambda=0.75$ ablation (\texttt{PB-R2-CAT-L075} vs.\ \texttt{PB-R2-STD-L075}; identical base, data, seed, optimizer, and $\lambda=0.75$) proves that \textbf{raw NLL and WikiText-2 PPL can sharply mislead model selection}: \texttt{R2-STD-L075} reaches lower \texttt{OF10K 201K NLL} (\texttt{1.2107} vs.\ \texttt{1.3616}) and lower \texttt{WT2 16K PPL} (\texttt{15.57} vs.\ \texttt{18.57}), yet collapses to \texttt{740/1,200 (61.7\%, $-$145 vs.\ R1)} with \texttt{2.3$\times$} higher chat KL drift (\texttt{0.2576} vs.\ \texttt{0.1106}). \texttt{R2-CAT-L075} sweeps all 8/8 confirmation cells (\texttt{899/1,200 = 74.9\%, +159/+13.3\,pp}) and wins Tier~1 by \texttt{+37} items (\texttt{1,472} vs.\ \texttt{1,435}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/paper9_lambda_inverted_u.png}
+  \caption{Panel A: Universal $\lambda = 0.75$ inverted-U optimum across dense \texttt{Qwen3-4B} reasoning and sparse FP8 MoE \texttt{Qwen4-35B-A3B-FP8} GUI grounding. Panel B: Loss--capability dissociation on \texttt{n=1,200} confirmation.}
+  \label{fig:lambda}
+\end{figure}
+
+\section{Stacking Verifier RLVR and Super-Additive Model Souping}
+Running \texttt{120} updates of Adaptive-Budget DAPO/GRPO RLVR directly on \texttt{R2-CAT-L075} (\texttt{PB-R2-CATRLVR-4B}, Spark RTX\,3090, \texttt{51.1\%} active batch rate, \texttt{peak = 10.72\,GiB}) yields held-out retention \emph{better} than Step-0 (\texttt{nll 1.7604$\to$1.7522}, \texttt{mean\_kl = 0.000589}) and lifts confirmation to \texttt{902/1,200 (75.2\%)} and Tier~1 to \texttt{1,478/2,311 (64.0\%, MBPP+ 74.3\%, HMMT25 10.0\%)}.
+
+Finally, because \texttt{Axyndra-4B-R2-Cat-L050} (Tier~1 champion: \texttt{1,497/2,311 = 64.8\%}, \texttt{GPQA 34.3\%}, \texttt{KL = 0.0226}) and \texttt{Axyndra-4B-R2-CatRLVR} share the exact \texttt{Axyndra-4B-R1-Catalyzed} ancestor, we form an equal FP32 linear weight soup (\textbf{\texttt{Axyndra-4B-R2}}). Table~\ref{tab:main} shows the complete 10-model comparison: \textbf{\texttt{Axyndra-4B-R2} beats \emph{both} parents on \emph{both} \texttt{4K} and \texttt{8K} budgets} (\texttt{+32/+15} at \texttt{4K}; \texttt{+5/+16} at \texttt{8K}; \textbf{\texttt{+37/+31} combined}), reaching \textbf{\texttt{933/1,200 (77.8\%)}} and \textbf{\texttt{1,488/2,311 (64.4\%)}}.
+
+\begin{table}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccr}
+\toprule
+Model & \texttt{4K} (/600) & \texttt{8K} (/600) & \texttt{n=1,200} Math & Tier 1 (/2,311) & WT2 16K ($\downarrow$) & KL vs.\ R1 ($\downarrow$) \\
+\midrule
+\texttt{Base-4B} (\texttt{Qwen3-4B}) & --- & --- & 721 (60.1\%) & 1,284 (55.6\%) & --- & --- \\
+\texttt{Base-14B} (\texttt{Qwen3-14B}, 3.5$\times$) & --- & --- & 768 (64.0\%) & --- & --- & --- \\
+\texttt{R2-STD-L075} (matched std SFT) & 356 (59.3\%) & 384 (64.0\%) & 740 (61.7\%) & 1,435 (62.1\%) & 15.57 & 0.2576 \\
+\texttt{14B-SFT} (3.5$\times$ larger) & --- & --- & 891 (74.3\%) & --- & --- & --- \\
+\texttt{R1-Catalyzed} & --- & --- & 885 (73.8\%) & 1,448 (62.7\%) & 18.62 & 0.0000 \\
+\texttt{4B-R1-RLVR} (R1 flagship) & --- & --- & 908 (75.7\%) & 1,454 (62.9\%) & --- & --- \\
+\texttt{R2-CAT-L075} (zero RLVR) & 439 (73.2\%) & 460 (76.7\%) & 899 (74.9\%) & 1,472 (63.7\%) & 18.57 & 0.1106 \\
+\texttt{R2-CatRLVR} (Parent B) & 436 (72.7\%) & 466 (77.7\%) & 902 (75.2\%) & 1,478 (64.0\%) & 18.54 & 0.1099 \\
+\texttt{R2-CAT-L050} (Parent A) & 419 (69.8\%) & 477 (79.5\%) & 896 (74.7\%) & \textbf{1,497 (64.8\%)} & \textbf{18.49} & \textbf{0.0226} \\
+\textbf{\texttt{Axyndra-4B-R2} (Soup $\star$)} & \textbf{451 (75.2\%)} & \textbf{482 (80.3\%)} & \textbf{933 (77.8\%)} & \textbf{1,488 (64.4\%)} & 18.51 & 0.0517 \\
+\bottomrule
+\end{tabular}}
+\caption{Complete 10-model comparison across \texttt{n=1,200} confirmation, frozen Tier~1 (\texttt{n=2,311}, \texttt{4,096t}), \texttt{WT2 16K PPL}, and 8-probe chat KL drift versus \texttt{R1-Catalyzed}.}
+\label{tab:main}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/paper9_r2_pareto_frontier.png}
+  \caption{Round-2 Pareto frontier: held-out chat KL drift versus frozen Tier~1 accuracy (\texttt{n=2,311}). \texttt{Axyndra-4B-R2} occupies the low-drift sweet spot while setting the all-time \texttt{933/1,200} math record.}
+  \label{fig:pareto}
+\end{figure}
+
+\section{Limitations and Honest Negatives}
+\begin{itemize}
+  \item \textbf{Ultra-short \texttt{think\_2048} trade-off:} \texttt{Axyndra-4B-R2} (\texttt{Soup}) emits slightly longer chains (\texttt{1,508t} vs.\ \texttt{1,061t} for \texttt{R2-CatRLVR}), scoring \texttt{131/210 (62.4\%)} at \texttt{2,048t} compared to \texttt{R2-CAT-L075} (\texttt{148/210 = 70.5\%}) and \texttt{R2-CatRLVR} (\texttt{147/210 = 70.0\%}). We publish all three variants in the HuggingFace Collection so users can choose sprint versus flagship depth.
+  \item \textbf{Evaluation scope:} Scores use deterministic single-seed greedy decoding (\texttt{temperature=0.0}); multi-seed variance and \texttt{pass@k} remain future work.
+  \item \textbf{OCR-label negative in Path C:} Earlier \texttt{GroundCUA} 1-word OCR training (\texttt{PC-E002}) regressed \texttt{ScreenSpot-Pro dev300} to \texttt{30.33\%} at \texttt{921K\,px}; switching to functional natural-language instructions (\texttt{PC-E003}) unlocked the \texttt{38.33\%} peak.
+\end{itemize}
+
+\section{Artifacts and Reproducibility}
+All three Round-2 checkpoints (\texttt{Axyndra-4B-R2}, \texttt{Axyndra-4B-R2-CatRLVR}, \texttt{Axyndra-4B-R2-Cat-L050}) are released under Apache-2.0 at \url{https://huggingface.co/Axyndra-Research}. Every number in this report traces directly to immutable JSON logs in \texttt{axyndra-path-b/results/}.
+
+\begin{thebibliography}{9}
+\bibitem{wu2026catalyzed} Chen Henry Wu, Arnav Chavan, and Aditi Raghunathan. \emph{Catalyzed Finetuning: Simulating Pretrained Models Improves Continual Learning for Post-Trained Models}. arXiv:2612.34081, 2026.
+\bibitem{axyndrapaper8} Christopher Aleman. \emph{Breaking the Overthinking Cliff on Consumer Hardware: Concise-R1 Distillation, Catalyzed Finetuning, and Adaptive-Budget Thinking RLVR}. Axyndra Research Technical Report (Paper \#8), 2026.
+\end{thebibliography}
+
+\end{document}
