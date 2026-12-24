@@ -42,13 +42,17 @@ Do **not** interrupt or reprioritize active Path B runs until Path B ships:
 - **Method:** Iterated test-time search + strict verifier filtering (math/code/OSWorld) → periodic Catalyzed Finetuning + light RLVR re-alignment to absorb harder verified trajectories and personal workflows without model collapse or forgetting.
 - **Long-Term Moonshot:** Modular MoE "expert grafting" (adding specialized Catalyzed experts for Math, Code, GUI, and Voice/Audio while keeping active params ~3B/token).
 
-### Companion Track — Pocket Specialist: Catalyzed `Dory2.0-4B` (3D Voxel / Procedural Rendering)
-- **Status:** `PLANNED` (deferred until Path B ships; no downloads or new jobs started).
-- **Target model:** `nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16` (~2.5 GB NVFP4 / ~8 GB BF16, hybrid Gated DeltaProduct + Attention, Elastic Latent Recurrence $K = 1\text{–}4$ loops, 256K context).
+### Companion Track — Pocket Specialist: Catalyzed `Dory2.0-4B` (Looped-Hybrid Continual Learning & 3D Voxel / Procedural Rendering)
+- **Status:** `PLANNED` (scheduled **strictly AFTER Paper #9 [`Axyndra-4B-R2`] and `Qwen4-35B` `PB-E010` complete** — no downloads or new jobs started yet).
+- **Target model:** `nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16` (OpenMDW 1.1 commercial-friendly license, ~2.5 GB NVFP4 / ~8 GB BF16, hybrid Gated DeltaProduct + Attention, Elastic Latent Recurrence $K = 1\text{–}4$ loops, 256K context).
 - **Role in Lineup:** Ultra-fast 4B edge/desktop companion alongside the flagship multimodal `Qwen4-35B-A3B` agent.
-- **Goal:** Add flagship **3D voxel / Three.js / WebGL / Blender (`bpy`) procedural scene generation** (plus fast local coding/CLI workflows) without degrading `Dory2.0-4B`'s strong base (`94.6` AIME25 / `65.5` SWE-bench Verified at $K=4$).
-- **Method:**
+- **Execution Sequence (post-Paper #9 & post-`PB-E010`):**
+  1. **Architecture / LoRA / Loop-Schedule Probe (Spark):** Verify `NeMo AutoModel` / HuggingFace compatibility, target module naming across shared recurrent blocks, and loop-count gradient behavior for $K \in \{1, 2, 4\}$.
+  2. **Catalyzed Continual Learning (`OpenFrontier-10K`, `λ ∈ [0.25, 0.75]`):** Prove zero-forgetting skill injection on a looped hybrid architecture (generalizing Axyndra's recipe across Dense Transformer `Qwen3-4B`, Sparse MoE VLM `Qwen4-35B-A3B`, and Looped Hybrid `Dory2.0-4B`).
+  3. **4-Loop → 1-Loop / 2-Loop Catalyzed Self-Distillation + RLVR:** Generate verified hard math/coding rollouts at $K=4$ loops (`94.6` AIME25 / `65.5` SWE-bench teacher) and Catalyzed-distill + RLVR them into fast $K=1, 2$ loop inference (`2×–4×` speedup).
+- **Domain Extension — 3D Voxel / Procedural Rendering:**
+  - Add flagship **3D voxel / Three.js / WebGL / Blender (`bpy`) procedural scene generation** (plus fast local coding/CLI workflows) without degrading `Dory2.0-4B`'s strong base (`94.6` AIME25 / `65.5` SWE-bench Verified at $K=4$).
   - **Catalyzed SFT (`arXiv:2612.34081`):** Curated, render-verified procedural 3D/voxel scripts with coordinate-first spatial planning in `<think>` (`y = 0` grounding, bounding boxes, `InstancedMesh` composition, lighting, camera framing).
   - **Render-and-Verify RLVR:** Headless Chromium (Playwright/WebGL) and/or Blender renders 3–4 camera angles per rollout; hybrid reward combines hard deterministic checks (zero JS/WebGL/Python errors, non-blank/framed viewport, `y = 0` grounding, voxel connected-component anti-floating check, minimum geometric complexity) with an offline **multi-view VLM judge** (e.g., `Qwen4-35B-A3B` on Spark GB10).
   - **Novel Scientific Question:** Test whether Catalyzed Finetuning on a looped latent-recurrence architecture (GDP + Attention) cleanly preserves elastic loop scaling across $K = 1 \to 4$ loops.
-- **Eval Gates:** Render pass rate, programmatic geometry/grounding checks, blind multi-view visual quality rubric (plus `VoxelCodeBench`-style spatial coding tasks), paired with `Dory2.0-4B` math/coding/WT2 PPL retention checks across $K \in \{1, 2, 4\}$ loops.
+- **Eval Gates:** `AIME25` / `MATH-500` / `SWE-bench` / `WT2 PPL` retention checks across $K \in \{1, 2, 4\}$ loops, plus render pass rate, programmatic geometry/grounding checks, and blind multi-view visual quality rubric (`VoxelCodeBench`-style spatial coding tasks).
