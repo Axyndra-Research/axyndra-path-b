@@ -204,4 +204,8 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
   - `λ=0.50` (`R2-Cat-L050`): `NLL = 1.45858 | PPL = 4.2998` (`-17.0%` PPL)
   - **`λ=0.75` (`R2-Cat-L075`):** **`NLL = 1.36162 | PPL = 3.9025` (`-24.7%` PPL, 82% of L100 gain + negative WT2 forgetting!)**
   - `λ=1.00` (`R2-Cat-L100`): `NLL = 1.29990 | PPL = 3.6689` (`-29.2%` PPL)
-- **`PB-R2-CAT-L075-4B-NOTHINK-4090` (`results/PB-R2-CAT-L075-4B-NOTHINK-4090.json`, `270.0s`):** `MATH dev 10/30 (33.3%) | AIME24 1/30 (3.3%, beats Base-4B/14B 0/30) | AMC23 8/40 (20.0%, +7.5 pp vs Base-4B/14B!) | GSM8K 46/50 (92.0%, trunc=0) | MBPP 17/25 (68.0%, trunc=0) | HumanEval 30/35 (85.7%, zero regression)` (`112/210 = 53.3%`).
+- **`PB-R2-CAT-L075-4B-NOTHINK-4090` (`results/PB-R2-CAT-L075-4B-NOTHINK-4090.json`, `270.0s`):** `MATH dev 10/30 (33.3%) | AIME24 1/30 (3.3%, beats Base-4B/14B 0/30) | AMC23 8/40 (20.0%, +7.5 pp vs Base-4B/14B!) | GSM8K 46/50 (92.0%, trunc=0) | MBPP 17/25 (68.0%, trunc=0) | HumanEval 30/35 (85.7%, zero regression)` (`112/210 = 53.3%`, vs `R1-Catalyzed` `110/210 = 52.4%`).
+
+### `PB-R2-STD-L075-4B-CONTROL` (Preregistered Matched Control, Local RTX 4090)
+- **Hypothesis:** Isolates **Catalyzed Finetuning** from raw **`λ = 0.75` LoRA down-scaling** by merging `runs/PB-R2-STD-4B/lora_final.pt` at identical `scale = 0.75` onto `exports/Axyndra-4B-R1-Catalyzed` (`exports/Axyndra-4B-R2-Std-L075`) and measuring the exact same `WT2 PPL` (`4096t` + `16384t`), `OF10K` held-out NLL (`201,230t`), and `think_2048` quick eval vs `PB-R2-CAT-L075-4B` (`148/210 = 70.5%`, `MATH 20/30`, `AIME24 3/30`, `AMC23 22/40`, `HE 33/35`, `WT2 16K = 18.5734`, `OF10K NLL = 1.36162`).
+- **Control:** Identical base checkpoint, data (`4,800` traces), seed (`20261224`), `r=32/a=64`, `lr=1.5e-5`, `beta_anchor=0.0`, and merge scale `λ = 0.75`. Only difference: Phase A catalyst conditioning + Phase C subtraction (`PB-R2-CAT-4B` vs `PB-R2-STD-4B`).
