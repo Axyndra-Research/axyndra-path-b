@@ -1,0 +1,23 @@
+{
+  "model_a": "exports/Axyndra-4B-R2-Cat-L050",
+  "model_b": "exports/Axyndra-4B-R2-CatRLVR",
+  "alpha": 0.5,
+  "beta": 0.5,
+  "out_dir": "exports/Axyndra-4B-R2-Soup",
+  "n_shards": 1,
+  "n_tensors": 398,
+  "n_merged_float": 398,
+  "n_copied_nonfloat": 0,
+  "safetensors_sha256": {
+    "model.safetensors": "e0d034b0303126dc556f6feb71d104142124f165d86ced896a47531b57157e3d"
+  },
+  "copied_files": [
+    "chat_template.jinja",
+    "config.json",
+    "generation_config.json",
+    "tokenizer.json",
+    "tokenizer_config.json"
+  ],
+  "elapsed_sec": 59.32,
+  "created_utc": "2026-12-24T17:40:33Z"
+}

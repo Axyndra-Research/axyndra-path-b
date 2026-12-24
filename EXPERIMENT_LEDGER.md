@@ -265,6 +265,13 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
 - **`PB-R2-CATRLVR-4B-TIER1-4096` (`results/PB-R2-CATRLVR-4B-TIER1-4096.json`, `2,338.87s`, Spark RTX 3090 vLLM):**
   - **`1,478/2,311 (63.96%)`** — beats `R2-Cat-L075` (`1,472`), `4B-R1-RLVR` (`1,454`, `+24`), `R1-Catalyzed` (`1,448`, `+30`), `R2-STD-L075` (`1,435`, `+43`), `Base-4B` (`1,284`, `+194` / `+8.4 pp`)!
   - Breakdown: **`GPQA 33.33% (66/198, +4.0 pp vs L075, 2.54x Base @ 2,493t)`** | `IFEval 73.57%/81.18% inst (398/541, 823t)` | `MMLU-Pro 61.20% (612/1000, 1,352t)` | **`HMMT25 10.00% (3/30, ties all-time 4B record!)`** | `HumanEval+ 71.95% (118/164, 1,577t)` | **`MBPP+ 74.34% (281/378, NEW ALL-TIME 4B RECORD!)`**.
+- **`PB-R2-CATRLVR-4B-QUICK` (`results/PB-R2-CATRLVR-4B-QUICK.json`, `345.19s`, Spark RTX 3090 vLLM):**
+  - `think_2048`: **`147/210 (70.0%)`** (**`MATH-500 dev 22/30 = 73.3% RECORD!`**, `AIME24 3/30 [10.0%]`, `AMC23 20/40 [50.0%]`, `GSM8K 49/50 [98.0%]`, **`MBPP 22/25 = 88.0% RECORD!`**, `HumanEval 31/35 [88.6%]`).
+  - `nothink_512`: **`112/210 (53.3%)`** (`MATH-500 dev 10/30`, `AIME24 1/30`, `AMC23 7/40`, `GSM8K 47/50`, `MBPP 17/25`, `HumanEval 30/35`).
+
+- **`PB-R2-FINAL-UNIFIED-METRICS-4090` (`results/PB-R2-FINAL-UNIFIED-METRICS-4090.json`, `284.49s`, exact `201,230t` `OF10K` + `89t` `chat_probe` + `WT2 4K/16K`, `R1-Catalyzed` reproduced to 5 decimals `22.9174 / 18.6154 / 6.27245`):**
+  - `R2-CatRLVR`: `WT2 4K=23.0443 | 16K=18.5413` (**tighter than `R2-Cat-L075` `23.0878 / 18.5734`!**) | `chat_nll=5.15410` | **`mean_kl_vs_r1=0.109882` (lower than `L075` `0.110584`!)** | `OF10K 201K NLL=1.36229 (PPL=3.9051)`.
+  - **`R2-Soup` (`0.5 * L050 + 0.5 * CatRLVR`, `sha256=e0d034b0...`):** `WT2 4K=22.9352 |` **`16K=18.5062` (better than `R1-Catalyzed` `18.6154`!)** | `chat_nll=5.34629` | **`mean_kl_vs_r1=0.051734` (`5.0×` less drift than `STD-L075` `0.257630`!)** | `OF10K 201K NLL=1.40697 (PPL=4.0836)`.
 
 ### `PB-R2-SOUP-4B` — Linear Weight Soup `0.5 * R2-Cat-L050 + 0.5 * R2-CatRLVR` (Spark RTX 3090 — Preregistered)
 - **Hypothesis:** Because `Axyndra-4B-R2-Cat-L050` (`1,497/2,311` Tier 1 champion) and `Axyndra-4B-R2-CatRLVR` (`902/1,200` math + `1,478/2,311` Tier 1) share the exact `Axyndra-4B-R1-Catalyzed` ancestor, a `0.5/0.5` FP32 linear weight soup (`exports/Axyndra-4B-R2-Soup`) yields a single unified `Axyndra-4B-R2` flagship matching or beating both parents on the `(n=1,200 math, n=2,311 Tier 1)` Pareto frontier.

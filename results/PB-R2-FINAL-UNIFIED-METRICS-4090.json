@@ -1,0 +1,73 @@
+{
+  "run_id": "PB-R2-FINAL-UNIFIED-METRICS-4090",
+  "ref_model": "R1-Catalyzed",
+  "models": {
+    "R1-Catalyzed": {
+      "wt2_ppl_4096": 22.9174,
+      "wt2_ppl_16384": 18.6154,
+      "chat_nll": 6.27245,
+      "chat_tokens": 89,
+      "mean_kl_vs_r1": 0.0,
+      "max_kl_vs_r1": 0.0,
+      "of10k_heldout_nll": 1.64483,
+      "of10k_heldout_ppl": 5.1801,
+      "of10k_n_tokens": 201230,
+      "of10k_by_domain": {
+        "ai_research": 1.5786,
+        "calibration_style": 1.2813,
+        "cyber": 1.4349,
+        "engineering_swe": 1.2325,
+        "kernel": 1.8675,
+        "low_refusal_aligned": 2.3449,
+        "ml_math": 1.4507,
+        "omniscience_cal": 1.8317,
+        "terminal_code": 1.8022
+      }
+    },
+    "R2-CatRLVR": {
+      "wt2_ppl_4096": 23.0443,
+      "wt2_ppl_16384": 18.5413,
+      "chat_nll": 5.1541,
+      "chat_tokens": 89,
+      "mean_kl_vs_r1": 0.109882,
+      "max_kl_vs_r1": 0.225356,
+      "of10k_heldout_nll": 1.36229,
+      "of10k_heldout_ppl": 3.9051,
+      "of10k_n_tokens": 201230,
+      "of10k_by_domain": {
+        "ai_research": 1.2229,
+        "calibration_style": 1.1159,
+        "cyber": 1.3356,
+        "engineering_swe": 1.0713,
+        "kernel": 1.6334,
+        "low_refusal_aligned": 2.2343,
+        "ml_math": 1.1481,
+        "omniscience_cal": 1.6254,
+        "terminal_code": 1.551
+      }
+    },
+    "R2-Soup": {
+      "wt2_ppl_4096": 22.9352,
+      "wt2_ppl_16384": 18.5062,
+      "chat_nll": 5.34629,
+      "chat_tokens": 89,
+      "mean_kl_vs_r1": 0.051734,
+      "max_kl_vs_r1": 0.134073,
+      "of10k_heldout_nll": 1.40697,
+      "of10k_heldout_ppl": 4.0836,
+      "of10k_n_tokens": 201230,
+      "of10k_by_domain": {
+        "ai_research": 1.2789,
+        "calibration_style": 1.1422,
+        "cyber": 1.3486,
+        "engineering_swe": 1.0975,
+        "kernel": 1.6706,
+        "low_refusal_aligned": 2.2555,
+        "ml_math": 1.1949,
+        "omniscience_cal": 1.657,
+        "terminal_code": 1.5917
+      }
+    }
+  },
+  "elapsed_sec": 284.49
+}
