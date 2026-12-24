@@ -1,0 +1,48 @@
+{
+  "namespace": "axyndra1",
+  "total_elapsed_sec": 22751.03,
+  "models": [
+    {
+      "repo_id": "axyndra1/Axyndra-35B-A3B-R1-LoRA",
+      "url": "https://huggingface.co/axyndra1/Axyndra-35B-A3B-R1-LoRA",
+      "export_dir": "exports/Axyndra-35B-A3B-R1-LoRA",
+      "commit_oid": "6b89a3df534c696bb8d0e19d213090f4944b294d",
+      "elapsed_sec": 82.72
+    },
+    {
+      "repo_id": "axyndra1/Axyndra-4B-R1",
+      "url": "https://huggingface.co/axyndra1/Axyndra-4B-R1",
+      "export_dir": "exports/Axyndra-4B-R1-RLVR",
+      "commit_oid": "2efa734a5201707573eaf4ce66168129d486dab6",
+      "elapsed_sec": 4316.63
+    },
+    {
+      "repo_id": "axyndra1/Axyndra-4B-R1-CatRLVR",
+      "url": "https://huggingface.co/axyndra1/Axyndra-4B-R1-CatRLVR",
+      "export_dir": "exports/Axyndra-4B-R1-CatRLVR",
+      "commit_oid": "12aae5715a363e7ed9c2b6b6710c9cbb001219f0",
+      "elapsed_sec": 2870.11
+    },
+    {
+      "repo_id": "axyndra1/Axyndra-4B-R1-Catalyzed",
+      "url": "https://huggingface.co/axyndra1/Axyndra-4B-R1-Catalyzed",
+      "export_dir": "exports/Axyndra-4B-R1-Catalyzed",
+      "commit_oid": "bb3f381f93287b59e4648e546b03ad5da92d9493",
+      "elapsed_sec": 2889.34
+    },
+    {
+      "repo_id": "axyndra1/Axyndra-4B-R1-Soup",
+      "url": "https://huggingface.co/axyndra1/Axyndra-4B-R1-Soup",
+      "export_dir": "exports/Axyndra-4B-R1-Soup",
+      "commit_oid": "9fdf13ae98a2ee0d8a25b44269313a418997501d",
+      "elapsed_sec": 2690.17
+    },
+    {
+      "repo_id": "axyndra1/Axyndra-14B-R1",
+      "url": "https://huggingface.co/axyndra1/Axyndra-14B-R1",
+      "export_dir": "exports/Axyndra-14B-R1-SFT",
+      "commit_oid": "8f633df2be3d2aa2377abb4313e6e77eb2701e58",
+      "elapsed_sec": 9902.03
+    }
+  ]
+}
