@@ -223,6 +223,7 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
   - `HumanEval dev`: `29/35 (82.9%, t=5, 1,036.5t)` vs **`CAT 33/35 (94.3%, +11.4 pp!)`**
 - **Key Dissociation:** Lower raw NLL/WT2 PPL (`STD-L075`) reflects tighter style absorption, NOT superior reasoning/coding — **`CAT-L075` beats `STD-L075` on `4/6` suites (`0` losses, `+12/210`)**.
 - **`nothink_512` (`results/PB-R2-STD-L075-4B-NOTHINK-4090.json`, `241.41s`):** **`108/210 (51.4%)`** vs **`CAT-L075 112/210 (53.3%, +4!)`**: `MATH 11/30 | AIME24 1/30 | AMC23 6/40 (-5 pp vs CAT 8/40) | GSM8K 47/50 | MBPP 13/25 (52.0%, -16.0 pp forgetting vs CAT 17/25 & R1 18/25!) | HE 30/35`. **Combined `think_2048 + nothink_512`:** **`CAT-L075 260/420 (61.9%)` vs `STD-L075 244/420 (58.1%, +16 / +3.8 pp)`**.
+- **Tier 1 (`results/PB-R2-STD-L075-4B-TIER1-4096.json`, `1,863.34s`, fixed prompts):** `GPQA 33.8% (67/198, 1,553.8t) | IFEval 73.2%/80.0% inst (396/541, 667/834, 722.2t) | MMLU-Pro 58.1% (581/1000, 989.8t) | HMMT25 10.0% (3/30, 3,761.9t) | HE+ 73.2% (120/164, 1,521.7t) | MBPP+ 70.9% (268/378, 1,037.4t — BELOW Base-4B 71.2%!)`. **Combined Tier 1 `/2,311`:** `Base-4B 1,284 (55.6%)` | `R2-STD-L075 1,435 (62.1%, -13 below R1!)` | `R1-Catalyzed 1,448 (62.7%)` | **`R2-CAT-L075 1,472 (63.7%, +37 vs STD-L075)`** | **`R2-CAT-L050 1,497 (64.8%, +62 vs STD-L075)`**. Running `PB-R2-STD-L075-4B-CONFIRM-N600` on Spark RTX 3090.
 
 ---
 

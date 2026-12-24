@@ -1,0 +1,72 @@
+{
+  "run_id": "PB-R2-STD-L075-4B-TIER1-4096",
+  "model": "exports/Axyndra-4B-R2-Std-L075",
+  "backend": "vllm",
+  "enable_thinking": true,
+  "max_new_tokens": 4096,
+  "gpu": {
+    "device_index": 0,
+    "name": "NVIDIA GeForce RTX 3090",
+    "total_gib": 23.559,
+    "compute_cap": "8.6",
+    "cuda_visible_devices": null
+  },
+  "elapsed_sec": 1863.34,
+  "scores": {
+    "gpqa_diamond": {
+      "n": 198,
+      "passed": 67,
+      "tokens_sum": 307652,
+      "inst_passed": 0,
+      "inst_total": 0,
+      "acc": 0.3384,
+      "mean_tokens": 1553.8
+    },
+    "ifeval": {
+      "n": 541,
+      "passed": 396,
+      "tokens_sum": 390715,
+      "inst_passed": 667,
+      "inst_total": 834,
+      "acc": 0.732,
+      "mean_tokens": 722.2,
+      "inst_acc": 0.7998
+    },
+    "mmlu_pro_1000": {
+      "n": 1000,
+      "passed": 581,
+      "tokens_sum": 989761,
+      "inst_passed": 0,
+      "inst_total": 0,
+      "acc": 0.581,
+      "mean_tokens": 989.8
+    },
+    "hmmt_feb_2025": {
+      "n": 30,
+      "passed": 3,
+      "tokens_sum": 112857,
+      "inst_passed": 0,
+      "inst_total": 0,
+      "acc": 0.1,
+      "mean_tokens": 3761.9
+    },
+    "humaneval_plus": {
+      "n": 164,
+      "passed": 120,
+      "tokens_sum": 249551,
+      "inst_passed": 0,
+      "inst_total": 0,
+      "acc": 0.7317,
+      "mean_tokens": 1521.7
+    },
+    "mbpp_plus": {
+      "n": 378,
+      "passed": 268,
+      "tokens_sum": 392119,
+      "inst_passed": 0,
+      "inst_total": 0,
+      "acc": 0.709,
+      "mean_tokens": 1037.4
+    }
+  }
+}
