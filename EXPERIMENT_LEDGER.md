@@ -259,3 +259,13 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
 - **Retention History (held-out):** `upd 0: nll=1.76038, kl=0.0` → `upd 40: nll=1.75039, mean_kl=0.000567` → `upd 80: nll=1.75795, mean_kl=0.000542` → **`upd 120: nll=1.75221 (better than Step-0!), mean_kl=0.000589 (85× below 0.05 guardrail!), max_kl=0.00181`**.
 - **Export:** `exports/Axyndra-4B-R2-CatRLVR` (`n_merged=252, n_unwrapped=252, remaining_wrappers=0`, `model.safetensors` `sha256=d54ddf9a55cb66c98182c14f3520e978d50fe5aa37f5cc4f781040590095f25d`).
 - **Next Gate:** Running `PB-R2-CATRLVR-4B-CONFIRM-N600` (`confirm_think_4096,confirm_think_8192`) + `PB-R2-CATRLVR-4B-TIER1-4096` (`2,311` items) on Spark RTX 3090 vLLM (`path-b-r2-catrlvr-eval`).
+
+---
+
+## `Qwen4-35B-A3B-FP8` Frontier Reasoning Push — `PB-E010` (2026-12-24, Preregistered)
+
+### `PB-E010-CAT-35B-OPENFRONTIER` (Spark GB10)
+- **Hypothesis:** Applying 3-Phase Dual-LoRA Catalyzed Finetuning (`arXiv:2612.34081`) via `AutoModelForImageTextToText` (preserving native `Qwen4MoeForConditionalGeneration` `model.language_model.layers.*` prefix for vLLM + future merge compatibility with `PC-E003-L075` GUI LoRA, wrapping only the `100` language attention/GDN layers and skipping `experts, visual, vision, lm_head`) on `openfrontier10k_train_clean.jsonl` (`9,525` traces, `overlap_count_after_filter=0`, `sha256=2dfbbd17...`), reusing `/path_c/checkpoints/cat_fineweb_r16_s100.pt` (`cat_dw=1.361653`), yields a reasoning-boosted `Axyndra-35B-A3B-R2` adapter that beats `Base Qwen4-35B-A3B-FP8` and `Axyndra-35B-A3B-R1-LoRA` while passing `WT2 PPL` and chat-KL retention gates across `λ ∈ {0.5, 0.75, 1.0}`.
+- **Controls & Config:** Controls = untouched `Base Qwen4-35B-A3B-FP8` and `Axyndra-35B-A3B-R1-LoRA`. `task_r=16`, `task_alpha=32.0`, `max_task_steps=300`, `task_grad_accum=8`, `max_seq_len=2560`, `chunk_size=256`, `task_lr=3e-5`, `seed=20261224`, exports `λ ∈ {0.25, 0.35, 0.5, 0.75, 1.0}` + `step150` ckpt to `exports/Axyndra-35B-A3B-R2-OpenFrontier-Cat-LoRA`.
+- **Resource Limit:** Spark GB10 (`device=1`, `--memory=88g --memory-swap=88g --ipc=host`, `HF_MODULES_CACHE=/tmp/hf_modules`).
+- **Decision Gate:** `cat_grads_nonzero_max == 0`, `first_step_task_grads_nonzero == 100`, single-load `WT2 PPL (4K/16K)` + `HELDOUT_CHAT_PROBES` KL retention gate recorded across `λ ∈ {0.5, 0.75, 1.0}`, followed by benchmark evaluation vs `Base-35B` and `35B-R1-LoRA`.

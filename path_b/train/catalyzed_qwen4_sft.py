@@ -375,12 +375,12 @@ def main() -> int:
     fp8_patched = enable_qwen4_safe_fp8_backward()
     print(f"[{args.run_id}] GPU={gpu_info['name']} | mode={args.mode} | fp8_patched={fp8_patched}", flush=True)
 
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoModelForImageTextToText, AutoTokenizer
 
     tok = AutoTokenizer.from_pretrained(args.model, trust_remote_code=True)
     if tok.pad_token_id is None:
         tok.pad_token_id = tok.eos_token_id
-    model = AutoModelForCausalLM.from_pretrained(args.model, trust_remote_code=True, device_map="cuda:0")
+    model = AutoModelForImageTextToText.from_pretrained(args.model, trust_remote_code=True, device_map="cuda:0")
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     if hasattr(model, "enable_input_require_grads"):
         model.enable_input_require_grads()
