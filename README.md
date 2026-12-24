@@ -1,10 +1,14 @@
 # Axyndra Path B — Breaking the Overthinking Cliff on Consumer Hardware
 
+![Axyndra-4B-R1 Hero Launch Card](./figures/axyndra_4b_hero_launch_card.png)
+
 Follow-up research & engineering program to [`axyndra-path-a` (`v1.0.0`, Paper #7 `10.5281/zenodo.25538007`)](https://github.com/Axyndra-Research/axyndra-path-a).
 
 - **Paper #8 (Zenodo Preprint):** [Breaking the Overthinking Cliff on Consumer Hardware: Concise-R1 Distillation, Catalyzed Finetuning, and Adaptive-Budget Thinking RLVR](https://doi.org/10.5281/zenodo.25585237) (`10.5281/zenodo.25585237`)
+- **HuggingFace Models (`axyndra1`):**
+  - [`axyndra1/Axyndra-4B-R1`](https://huggingface.co/axyndra1/Axyndra-4B-R1) (Flagship `4B-RLVR`) · [`Axyndra-4B-R1-CatRLVR`](https://huggingface.co/axyndra1/Axyndra-4B-R1-CatRLVR) · [`Axyndra-4B-R1-Catalyzed`](https://huggingface.co/axyndra1/Axyndra-4B-R1-Catalyzed) · [`Axyndra-4B-R1-Soup`](https://huggingface.co/axyndra1/Axyndra-4B-R1-Soup) · [`Axyndra-14B-R1`](https://huggingface.co/axyndra1/Axyndra-14B-R1) · [`Axyndra-35B-A3B-R1-LoRA`](https://huggingface.co/axyndra1/Axyndra-35B-A3B-R1-LoRA)
 - **Cloud Spend:** **`$0.00`** (authorized consumer hardware only: RTX 4090, RTX 3090, DGX Spark GB10)
-- **Model Cards:** [`model_cards/Axyndra-4B-R1.md`](model_cards/Axyndra-4B-R1.md) · [`model_cards/Axyndra-14B-R1.md`](model_cards/Axyndra-14B-R1.md) · [`model_cards/Axyndra-35B-A3B-R1-LoRA.md`](model_cards/Axyndra-35B-A3B-R1-LoRA.md)
+- **Model Cards:** [`model_cards/`](model_cards/)
 - **Full Ledger:** [`EXPERIMENT_LEDGER.md`](EXPERIMENT_LEDGER.md)
 - **Roadmap (Paths C–F):** [`ROADMAP.md`](ROADMAP.md)
 

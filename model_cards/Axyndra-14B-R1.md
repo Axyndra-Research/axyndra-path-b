@@ -1,41 +1,107 @@
 ---
 license: apache-2.0
 base_model: Qwen/Qwen3-14B
-tags:
-- reasoning
-- deepseek-r1
-- math
-- sft
-- anchor-kl
-- axyndra
+base_model_relation: finetune
+pipeline_tag: text-generation
+library_name: transformers
+language:
+- en
 datasets:
 - nvidia/OpenMathReasoning
 - open-r1/Mixture-of-Thoughts
-language:
-- en
+tags:
+- reasoning
+- math
+- code
+- deepseek-r1
+- anchor-kl
+- sft
+- qwen3
+- axyndra
+- consumer-hardware
 ---
 
 # Axyndra-14B-R1
 
-**Axyndra-14B-R1** (`Axyndra-14B-R1-SFT`) is a standalone BF16 checkpoint fine-tuned from `Qwen/Qwen3-14B` using Anchor Top-64 KL-regularized concise `DeepSeek-R1` distillation (`4,800` strictly 13-gram decontaminated traces, `300` steps, `beta_anchor=0.5`, Spark GB10, `$0.00` cloud spend).
+**`axyndra1/Axyndra-14B-R1`** (`Axyndra-14B-R1-SFT`) is a standalone merged BF16 checkpoint fine-tuned from `Qwen/Qwen3-14B` using **Anchor Top-64 KL-regularized concise `DeepSeek-R1` distillation** (`4,800` strictly 13-gram decontaminated traces, `300` steps, `beta_anchor=0.5`, Spark GB10, `$0.00` cloud spend).
 
-- **Paper #8 (Zenodo):** [Breaking the Overthinking Cliff on Consumer Hardware](https://doi.org/10.5281/zenodo.25585237) (`10.5281/zenodo.25585237`)
-- **Code & Ledger:** [Axyndra-Research/axyndra-path-b (`v1.0.0`)](https://github.com/Axyndra-Research/axyndra-path-b)
+It **strictly dominates untouched `Qwen/Qwen3-14B` on all 8/8 `n=600` confirmation cells** (`4096` + `8192`), cuts thinking token usage by **19–28%**, preserves non-thinking coding & chat with **zero regression**, and improves WikiText-2 perplexity by **−12.5%**.
 
-## Benchmark Results (`n=600` Confirmation + WT2 PPL)
-`Axyndra-14B-R1-SFT` strictly dominates untouched `Qwen/Qwen3-14B` on **all 8/8 confirmation cells** while reducing thinking token usage by `19–28%` and improving WikiText-2 perplexity by `-12.5%`:
+> **Paper #8 (Zenodo DOI):** [10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237) · **Code & Ledger:** [Axyndra-Research/axyndra-path-b (`v1.0.0`)](https://github.com/Axyndra-Research/axyndra-path-b) · **All Path B Models:** [huggingface.co/axyndra1](https://huggingface.co/axyndra1)
 
-| Model | Budget | MATH-500 (500) | Mean Tok / Tr. | AIME 2025 (30) | AIME 2024 (30) | AMC 2023 (40) | Oly./100 | WT2 PPL (↓) |
+![Axyndra 14B vs Base Benchmark Comparison](./assets/axyndra_14b_vs_base.png)
+
+---
+
+## Full Benchmark Results (`vLLM v0.27.1`, Greedy, Strict Post-`</think>`)
+
+### Confirmation Matrix (`n=600` per budget)
+
+| Model | Budget | MATH-500 (`500`) | Tok / Tr. | AIME 2025 (`30`) | AIME 2024 (`30`) | AMC 2023 (`40`) | Oly. `/100` | WT2 PPL (↓) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `Base-14B` | 4096 | 298 (59.6%) | 3016 / 188 | 0 (0.0%) | 1 (3.3%) | 14 (35.0%) | 15 | 15.70 |
-| **`14B-SFT`** | 4096 | **375 (75.0%)** | **2311 / 108** | **4 (13.3%)** | **3 (10.0%)** | **19 (47.5%)** | **26** | **13.74** |
-| `Base-14B` | 8192 | 412 (82.4%) | 3940 / 66 | 7 (23.3%) | 11 (36.7%) | 25 (62.5%) | 43 | 15.70 |
-| **`14B-SFT`** | 8192 | **434 (86.8%)** | **2844 / 41** | **10 (33.3%)** | **12 (40.0%)** | **34 (85.0%)** | **56** | **13.74** |
+| `Base Qwen3-14B` | 4096 | 298 (59.6%) | 3016 / 188 | 0 (0.0%) | 1 (3.3%) | 14 (35.0%) | 15 | 15.70 |
+| **`Axyndra-14B-R1`** | 4096 | **375 (75.0%)** | **2311 / 108** | **4 (13.3%)** | **3 (10.0%)** | **19 (47.5%)** | **26** | **13.74** |
+| `Base Qwen3-14B` | 8192 | 412 (82.4%) | 3940 / 66 | 7 (23.3%) | 11 (36.7%) | 25 (62.5%) | 43 | 15.70 |
+| **`Axyndra-14B-R1`** | 8192 | **434 (86.8%)** | **2844 / 41** | **10 (33.3%)** | **12 (40.0%)** | **34 (85.0%)** | **56** | **13.74** |
 
 ### Zero-Regression & Tight-Budget Dev Suites
-- **`nothink_512`:** `MATH 9→11/30 | AIME24 0→1/30 | AMC23 5/40 | GSM8K 49/50 | MBPP 24/25 | HumanEval 33/35` (zero regression!).
-- **`think_2048`:** `MATH 5→10/30 | AMC23 5→9/40 | GSM8K 44→49/50 (657t) | MBPP 17→20/25 | HumanEval 17→24/35`.
 
-## Limitations
-- Single-seed greedy decoding; RLVR and Catalyzed Finetuning have not yet been applied to `14B` (strong headroom for follow-up runs).
-- Standalone merged BF16 `safetensors` (`280/280`, `0` LoRA wrappers, SHA-256 `ffea18df...`).
+| Model | Arm | MATH L3–5 (`30`) | AIME24 (`30`) | AMC23 (`40`) | GSM8K (`50`) | MBPP (`25`) | HumanEval (`35`) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `Base Qwen3-14B` | `nothink_512` | 9 | 0 | 5 | 49 | 24 | 33 |
+| **`Axyndra-14B-R1`** | `nothink_512` | **11** | **1** | 5 | 49 | 24 | 33 |
+| `Base Qwen3-14B` | `think_2048` | 5 | 0 | 5 | 44 (1057t) | 17 | 17 |
+| **`Axyndra-14B-R1`** | `think_2048` | **10** | 0 | **9** | **49 (657t)** | **20** | **24** |
+
+---
+
+## Training Recipe & Provenance
+- **Method (`PB-E001-SFT-14B`):** `300` steps (`4,800` verified concise `DeepSeek-R1` traces, LoRA `r=32, alpha=64`, `beta_anchor=0.5`, Spark GB10 `peak=31.22 GiB`, `final_sft_loss=0.4413`, `mean_anchor_kl=0.0052`, `dw=2.084`).
+- **Retention:** Held-out chat NLL `2.9859 → 2.7302 (−0.256)`, `mean_kl=0.00447`; apples-to-apples WT2 PPL `15.70 → 13.74 (−12.5%)`.
+- **Zero-Leakage Audit:** `overlap_count_after_filter=0` (exact + 13-gram check against all eval suites and `1,609` sealed confirmation items).
+- **Export Verification:** Permanently merged & unwrapped standalone BF16 `safetensors` (`280/280` linear layers, `0` LoRA wrappers).
+  - `model.safetensors` SHA-256: `ffea18df19b85ffaaf49856d6b2a10cc8dbb0a5b2b1cdd7357bcfc88d022341a`
+
+---
+
+## Quickstart
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+model_id = "axyndra1/Axyndra-14B-R1"
+tok = AutoTokenizer.from_pretrained(model_id)
+model = AutoModelForCausalLM.from_pretrained(
+    model_id, torch_dtype=torch.bfloat16, device_map="auto"
+)
+
+msgs = [{"role": "user", "content": "Evaluate the sum from k=1 to infinity of k / 2^k."}]
+prompt = tok.apply_chat_template(
+    msgs, tokenize=False, add_generation_prompt=True, enable_thinking=True
+)
+inputs = tok(prompt, return_tensors="pt").to(model.device)
+out = model.generate(**inputs, max_new_tokens=4096, do_sample=False)
+print(tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True))
+```
+
+## Sibling Models
+[`Axyndra-4B-R1`](https://huggingface.co/axyndra1/Axyndra-4B-R1) · [`Axyndra-4B-R1-CatRLVR`](https://huggingface.co/axyndra1/Axyndra-4B-R1-CatRLVR) · [`Axyndra-4B-R1-Catalyzed`](https://huggingface.co/axyndra1/Axyndra-4B-R1-Catalyzed) · [`Axyndra-4B-R1-Soup`](https://huggingface.co/axyndra1/Axyndra-4B-R1-Soup) · [`Axyndra-35B-A3B-R1-LoRA`](https://huggingface.co/axyndra1/Axyndra-35B-A3B-R1-LoRA)
+
+## Intended Use & Limitations
+- Strongest **general-purpose fluency + math** checkpoint in Path B (`WT2 PPL 13.74`, `MATH-500 86.8%`, `AMC 2023 85.0%`).
+- Note: RLVR and Catalyzed Finetuning have **not yet been applied** to `14B`, leaving significant headroom for Olympiad gains in future runs.
+- Single-seed greedy decoding on `n=30–40` Olympiad sets carries ±1–3 item binomial variance.
+- License: Apache 2.0.
+
+## Citation
+```bibtex
+@misc{aleman2026pathb,
+  title  = {Breaking the Overthinking Cliff on Consumer Hardware: Concise-R1 Distillation, Catalyzed Finetuning, and Adaptive-Budget Thinking RLVR},
+  author = {Aleman, Christopher},
+  year   = {2026},
+  month  = dec,
+  publisher = {Zenodo},
+  doi    = {10.5281/zenodo.25585237},
+  url    = {https://doi.org/10.5281/zenodo.25585237}
+}
+```

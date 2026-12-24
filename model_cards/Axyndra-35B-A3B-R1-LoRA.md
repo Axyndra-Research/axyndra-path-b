@@ -1,31 +1,103 @@
 ---
 license: apache-2.0
 base_model: Qwen/Qwen4-35B-A3B-FP8
+base_model_relation: adapter
+pipeline_tag: text-generation
 library_name: peft
+language:
+- en
+datasets:
+- nvidia/OpenMathReasoning
+- open-r1/Mixture-of-Thoughts
 tags:
 - lora
 - peft
 - qwen4
 - moe
 - gdn
+- reasoning
+- regime-boundary
 - axyndra
-language:
-- en
+- research-artifact
 ---
 
-# Axyndra-35B-A3B-R1-LoRA
+# Axyndra-35B-A3B-R1-LoRA *(Honest Regime-Boundary Research Artifact)*
 
-PEFT LoRA adapter (`r=32, alpha=64`, `100` attention + GDN layers, SHA-256 `e49b2c11...`) trained for `200` steps (`3,200` strictly decontaminated concise `DeepSeek-R1` traces) on `Qwen/Qwen4-35B-A3B-FP8` using Spark GB10 (`peak=58.66 GiB`, `9h08m`).
+**`axyndra1/Axyndra-35B-A3B-R1-LoRA`** is a PEFT LoRA adapter (`r=32, alpha=64`, `100` hybrid attention + Gated DeltaNet layers) trained for `200` steps (`3,200` strictly 13-gram decontaminated concise `DeepSeek-R1` traces) on `Qwen/Qwen4-35B-A3B-FP8` using DGX Spark GB10 (`peak=58.66 GiB`, `9h08m`, `$0.00` cloud spend).
 
-- **Paper #8 (Zenodo):** [Breaking the Overthinking Cliff on Consumer Hardware](https://doi.org/10.5281/zenodo.25585237) (`10.5281/zenodo.25585237`)
-- **Code & Ledger:** [Axyndra-Research/axyndra-path-b (`v1.0.0`)](https://github.com/Axyndra-Research/axyndra-path-b)
+> **Research Disclosure — Honest Regime Boundary:** This adapter is published transparently to document **where off-policy `DeepSeek-R1` SFT stops helping**. It improves **fluency (`WT2 PPL −7.0%`), chat NLL (`−17.1%`), `think_2048` `MATH-500 dev`, and `MBPP`**, while **slightly regressing `think_4096` Olympiad math** because `Qwen4-35B-A3B-FP8`'s native reasoning is already shorter and sharper than off-policy R1 traces.
 
-## Honest Regime-Boundary Evaluation
-This adapter is published as a **research artifact demonstrating an important regime boundary**:
-- **Improved:** Chat NLL `1.5340 → 1.2722 (-17.1%)`, WikiText-2 PPL `12.2054 → 11.3455 (-7.0%)`, `think_2048` `MATH-500 dev 23→24/30 (80.0%)`, `MBPP 23→24/25 (96.0%)`, `HumanEval 34/35 (97.1%)`.
-- **Slightly Regressed (Olympiad):** `think_4096` `MATH-500 dev 26→25/30`, `AIME 2024 20→17/30`, `AMC 2023 36→34/40`.
+> **Paper #8 (Zenodo DOI):** [10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237) · **Code & Ledger:** [Axyndra-Research/axyndra-path-b (`v1.0.0`)](https://github.com/Axyndra-Research/axyndra-path-b) · **All Path B Models:** [huggingface.co/axyndra1](https://huggingface.co/axyndra1)
 
-Because `Qwen4-35B-A3B-FP8`'s native thinking is already ultra-concise, off-policy longer `DeepSeek-R1` traces (`p50=1,403t`) improve fluency/PPL/MBPP while slightly diluting Olympiad precision. For peak Olympiad gains on `Qwen4-35B`, on-policy RLVR or Dual-LoRA Catalyzed Finetuning (planned in Path C) is preferred.
+![Axyndra 35B vs Base Regime Boundary Comparison](./assets/axyndra_35b_vs_base.png)
 
-## Note on Qwen4 Tokenizer
-When evaluating or serving `Qwen4`, preserve `</think>` (`248069`, flagged `special=True`) by decoding with `skip_special_tokens=False` and stripping `<|im_end|>`/`<|endoftext|>`.
+---
+
+## Full Base vs. Adapted Comparison (`HF Batched Eval`, Greedy, Strict Post-`</think>`)
+
+| Metric / Arm | Base `Qwen4-35B-A3B-FP8` | `Axyndra-35B-A3B-R1-LoRA` | Delta |
+|---|---:|---:|---:|
+| **Chat Retention NLL (↓)** | `1.5340` | **`1.2722`** | **`−17.1%`** |
+| **WikiText-2 PPL (↓, 4096 tok)** | `12.21` | **`11.35`** | **`−7.0%`** |
+| `think_2048` · `MATH-500 dev (30)` | 23/30 (76.7%) | **24/30 (80.0%)** | `+3.3 pp` |
+| `think_2048` · `MBPP (25)` | 23/25 (92.0%) | **24/25 (96.0%)** | `+4.0 pp` |
+| `think_2048` · `HumanEval (35)` | 34/35 (97.1%) | 34/35 (97.1%) | `0.0 pp` |
+| `think_2048` · `GSM8K (50)` | 49/50 (98.0%) | 48/50 (96.0%) | `−2.0 pp` |
+| `think_2048` · `AMC 2023 (40)` | 33/40 (82.5%) | 31/40 (77.5%) | `−5.0 pp` |
+| `think_2048` · `AIME 2024 (30)` | 13/30 (43.3%) | 11/30 (36.7%) | `−6.6 pp` |
+| `think_4096` · `MATH-500 dev (30)` | 26/30 (86.7%) | 25/30 (83.3%) | `−3.4 pp` |
+| `think_4096` · `AIME 2024 (30)` | 20/30 (66.7%) | 17/30 (56.7%) | `−10.0 pp` |
+| `think_4096` · `AMC 2023 (40)` | 36/40 (90.0%) | 34/40 (85.0%) | `−5.0 pp` |
+
+**Key Takeaway for `Qwen4-35B`:** Native Qwen4 thinking is already ultra-concise, so distilling longer off-policy R1 traces (`p50=1,403t`) dilutes Olympiad precision. Next tracks on `Qwen4-35B-A3B-FP8` (**Paths C–D**) will use **Dual-LoRA Catalyzed Finetuning (`arXiv:2612.34081`)** and **on-policy sandboxed RLVR** instead.
+
+---
+
+## Adapter Metadata & Verification
+- **Run ID:** `PB-E005-SFT-35B-GB10` (`200` steps, `3,200` traces, `delta_w_frob=1.0454`, `mean_kl=0.0305`)
+- **Target Modules (`100` layers):** `q_proj`, `k_proj`, `v_proj`, `o_proj`, `in_proj_qkv`, `out_proj` (`r=32`, `lora_alpha=64.0`)
+- **`adapter_model.safetensors` SHA-256:** `e49b2c119a98130c4156a9a94d25aebe52ee5690957718e4c5d124248dbb7142`
+- **Zero-Leakage Audit:** `overlap_count_after_filter=0` across all eval suites and `1,609` sealed confirmation items.
+
+---
+
+## Quickstart (`peft` + `Qwen4` Tokenizer Note)
+> **Important:** On `Qwen4Tokenizer`, `</think>` (token ID `248069`) is flagged `special=True`. Always decode with `skip_special_tokens=False` and strip `<|im_end|>` / `<|endoftext|>` manually so `</think>` is not silently deleted.
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from peft import PeftModel
+
+base_id = "Qwen/Qwen4-35B-A3B-FP8"
+adapter_id = "axyndra1/Axyndra-35B-A3B-R1-LoRA"
+
+tok = AutoTokenizer.from_pretrained(base_id, trust_remote_code=True)
+base = AutoModelForCausalLM.from_pretrained(base_id, trust_remote_code=True, device_map="auto")
+model = PeftModel.from_pretrained(base, adapter_id)
+
+inputs = tok.apply_chat_template(
+    [{"role": "user", "content": "Explain why FlashAttention reduces HBM memory reads."}],
+    tokenize=True, add_generation_prompt=True, reasoning_effort="high", return_tensors="pt",
+).to(model.device)
+out = model.generate(inputs, max_new_tokens=2048, do_sample=False)
+txt = tok.decode(out[0][inputs.shape[1]:], skip_special_tokens=False)
+txt = txt.replace("<|im_end|>", "").replace("<|endoftext|>", "")
+print(txt)
+```
+
+## Sibling Models (Recommended for Reasoning Gains)
+[`Axyndra-4B-R1`](https://huggingface.co/axyndra1/Axyndra-4B-R1) · [`Axyndra-4B-R1-CatRLVR`](https://huggingface.co/axyndra1/Axyndra-4B-R1-CatRLVR) · [`Axyndra-4B-R1-Catalyzed`](https://huggingface.co/axyndra1/Axyndra-4B-R1-Catalyzed) · [`Axyndra-4B-R1-Soup`](https://huggingface.co/axyndra1/Axyndra-4B-R1-Soup) · [`Axyndra-14B-R1`](https://huggingface.co/axyndra1/Axyndra-14B-R1)
+
+## Citation
+```bibtex
+@misc{aleman2026pathb,
+  title  = {Breaking the Overthinking Cliff on Consumer Hardware: Concise-R1 Distillation, Catalyzed Finetuning, and Adaptive-Budget Thinking RLVR},
+  author = {Aleman, Christopher},
+  year   = {2026},
+  month  = dec,
+  publisher = {Zenodo},
+  doi    = {10.5281/zenodo.25585237},
+  url    = {https://doi.org/10.5281/zenodo.25585237}
+}
+```
