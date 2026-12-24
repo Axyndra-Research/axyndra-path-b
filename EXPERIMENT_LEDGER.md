@@ -307,3 +307,15 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
 - **Controls & Config:** Controls = untouched `Base Qwen4-35B-A3B-FP8` and `Axyndra-35B-A3B-R1-LoRA`. `task_r=16`, `task_alpha=32.0`, `max_task_steps=300`, `task_grad_accum=8`, `max_seq_len=2560`, `chunk_size=256`, `task_lr=3e-5`, `seed=20261224`.
 - **Resource Limit:** Spark GB10 (`device=1`, `--memory=88g --memory-swap=88g --ipc=host`, `HF_MODULES_CACHE=/tmp/hf_modules`).
 - **Decision Gate:** Single-load evaluation of `Base` vs `λ ∈ {0.5, 0.75, 1.0}` on exact `PB-E005` reasoning/coding suites (`think_2048` + `nothink_512`) on Spark GB10.
+
+
+---
+
+## `Qwen3-14B` Round-2 Continual Catalyzed Push — `PB-R2-CAT-14B` (2026-12-24, Preregistered)
+
+- **Hypothesis:** 3-Phase Dual-LoRA Catalyzed Finetuning (`arXiv:2612.34081`) on native BF16 `Qwen/Qwen3-14B` (`FineWeb-Edu` 100-step Catalyst LoRA `r=64` → frozen Catalyst + 300-step Task LoRA `r=32` on decontaminated `aimar00/OpenFrontier-10K` `<=2,560t` → drop Catalyst & transplant `λ ∈ {0.50, 0.75, 1.00}`) will substantially surpass both `Base-14B` (`768/1,200`, `WT2 4K = 15.6983`) and Round-1 standard `14B-SFT` (`891/1,200`) while maintaining near-zero chat KL drift and preserving/improving WT2 PPL.
+- **Controls:** `PB-E006-CONFIRM-BASE-14B` (`768/1,200`), `PB-E006-CONFIRM-14B-SFT` (`891/1,200`), `Axyndra-4B-R2` (`933/1,200`).
+- **Input Split & Decontamination:** `aimar00/OpenFrontier-10K` (`verified == True`), exact normalized + 13-gram word-overlap decontamination against `MATH-500`, `AIME24`, `AIME25`, `AMC23` (`overlap_after == 0`), deterministic domain-stratified `heldout_n=500` split (`seed=20261224`) strictly excluded from training.
+- **Hyperparams & Seed:** `seed=20261224`, BF16, SDPA, gradient checkpointing + chunked FP32 CE (`chunk_size=256`); Phase A: `100` steps × `grad_accum=8` × `bs=2` (`16,384` tok/step, `seq_len=1024`, `cat_r=64, cat_alpha=128, cat_lr=3e-5`); Phase B: `300` steps × `grad_accum=16` (`4,800` traces, `max_seq_len=2560`, `task_r=32, task_alpha=64, task_lr=1.5e-5, wd=0.01`, cosine schedule, assistant-only loss masking, `cat_grads_nonzero_max == 0`).
+- **Resource Limit:** User's included Colab Pro+ `NVIDIA A100-SXM4-80GB` (`$0.00` extra spend; NO secrets/tokens pasted into Colab).
+- **Decision Gate:** Single-load retention sweep (`λ ∈ {0.0, 0.50, 0.75, 1.00}`) passes `WT2 <= Base + 2%` and `mean_kl < 0.20` with held-out `OpenFrontier-10K` NLL improvement, advancing directly to `vLLM` BF16 `n=600` (`4K` + `8K`) confirmation on the A100-80GB.
