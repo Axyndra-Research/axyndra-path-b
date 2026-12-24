@@ -92,11 +92,11 @@ model-index:
 > [!TIP]
 > **Strongest general fluency + math checkpoint in Path B:** Cuts thinking tokens `19–28%` while lowering WikiText-2 PPL from `15.70 → 13.74 (−12.5%)`. Preprint: [Paper #8 · DOI 10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237).
 
-**`axyndra1/Axyndra-14B-R1`** (`Axyndra-14B-R1-SFT`) is a standalone merged BF16 checkpoint fine-tuned from `Qwen/Qwen3-14B` using **Anchor Top-64 KL-regularized concise `DeepSeek-R1` distillation** (`4,800` strictly 13-gram decontaminated traces, `300` steps, `beta_anchor=0.5`, Spark GB10, `$0.00` cloud spend).
+**`Axyndra-Research/Axyndra-14B-R1`** (`Axyndra-14B-R1-SFT`) is a standalone merged BF16 checkpoint fine-tuned from `Qwen/Qwen3-14B` using **Anchor Top-64 KL-regularized concise `DeepSeek-R1` distillation** (`4,800` strictly 13-gram decontaminated traces, `300` steps, `beta_anchor=0.5`, Spark GB10, `$0.00` cloud spend).
 
 It **strictly dominates untouched `Qwen/Qwen3-14B` on all 8/8 `n=600` confirmation cells** (`4096` + `8192`), cuts thinking token usage by **19–28%**, preserves non-thinking coding & chat with **zero regression**, and improves WikiText-2 perplexity by **−12.5%**.
 
-> **Paper #8 (Zenodo DOI):** [10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237) · **Code & Ledger:** [Axyndra-Research/axyndra-path-b (`v1.0.0`)](https://github.com/Axyndra-Research/axyndra-path-b) · **All Path B Models:** [huggingface.co/axyndra1](https://huggingface.co/axyndra1)
+> **Paper #8 (Zenodo DOI):** [10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237) · **Code & Ledger:** [Axyndra-Research/axyndra-path-b (`v1.0.0`)](https://github.com/Axyndra-Research/axyndra-path-b) · **All Path B Models:** [huggingface.co/Axyndra-Research](https://huggingface.co/Axyndra-Research)
 
 ![Axyndra 14B vs Base Benchmark Comparison](./assets/axyndra_14b_vs_base.png)
 
@@ -138,7 +138,7 @@ It **strictly dominates untouched `Qwen/Qwen3-14B` on all 8/8 `n=600` confirmati
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-model_id = "axyndra1/Axyndra-14B-R1"
+model_id = "Axyndra-Research/Axyndra-14B-R1"
 tok = AutoTokenizer.from_pretrained(model_id)
 model = AutoModelForCausalLM.from_pretrained(
     model_id, torch_dtype=torch.bfloat16, device_map="auto"
@@ -154,7 +154,7 @@ print(tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True
 ```
 
 ## Sibling Models
-[`Axyndra-4B-R1`](https://huggingface.co/axyndra1/Axyndra-4B-R1) · [`Axyndra-4B-R1-CatRLVR`](https://huggingface.co/axyndra1/Axyndra-4B-R1-CatRLVR) · [`Axyndra-4B-R1-Catalyzed`](https://huggingface.co/axyndra1/Axyndra-4B-R1-Catalyzed) · [`Axyndra-4B-R1-Soup`](https://huggingface.co/axyndra1/Axyndra-4B-R1-Soup) · [`Axyndra-35B-A3B-R1-LoRA`](https://huggingface.co/axyndra1/Axyndra-35B-A3B-R1-LoRA)
+[`Axyndra-4B-R1`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1) · [`Axyndra-4B-R1-CatRLVR`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1-CatRLVR) · [`Axyndra-4B-R1-Catalyzed`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1-Catalyzed) · [`Axyndra-4B-R1-Soup`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1-Soup) · [`Axyndra-35B-A3B-R1-LoRA`](https://huggingface.co/Axyndra-Research/Axyndra-35B-A3B-R1-LoRA)
 
 ## Intended Use & Limitations
 - Strongest **general-purpose fluency + math** checkpoint in Path B (`WT2 PPL 13.74`, `MATH-500 86.8%`, `AMC 2023 85.0%`).

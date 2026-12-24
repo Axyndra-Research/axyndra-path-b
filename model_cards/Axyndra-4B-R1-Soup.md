@@ -83,13 +83,13 @@ model-index:
 > [!TIP]
 > **Best all-rounder `4B`:** Highest `think_2048` coding (`HumanEval 85.7%`, `30/35`), lowest `8192 MATH-500` truncations (`38/500`), and balanced `WT2 PPL 21.16`. Preprint: [Paper #8 · DOI 10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237).
 
-**`axyndra1/Axyndra-4B-R1-Soup`** is a zero-cost **50/50 BF16 weight-space model soup** averaging all `398/398` tensors (in FP32, cast back to BF16) of:
-- `0.5 ×` [`axyndra1/Axyndra-4B-R1`](https://huggingface.co/axyndra1/Axyndra-4B-R1) (Anchor-KL SFT + Adaptive-Budget RLVR)
-- `0.5 ×` [`axyndra1/Axyndra-4B-R1-CatRLVR`](https://huggingface.co/axyndra1/Axyndra-4B-R1-CatRLVR) (Catalyzed Finetuning + Adaptive-Budget RLVR)
+**`Axyndra-Research/Axyndra-4B-R1-Soup`** is a zero-cost **50/50 BF16 weight-space model soup** averaging all `398/398` tensors (in FP32, cast back to BF16) of:
+- `0.5 ×` [`Axyndra-Research/Axyndra-4B-R1`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1) (Anchor-KL SFT + Adaptive-Budget RLVR)
+- `0.5 ×` [`Axyndra-Research/Axyndra-4B-R1-CatRLVR`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1-CatRLVR) (Catalyzed Finetuning + Adaptive-Budget RLVR)
 
 Despite descending from two distinct SFT objectives (Anchor-KL vs. Catalyst transplant), linear averaging shows **zero mode barrier** — delivering the **best tight-budget thinking code score (`HumanEval 85.7%` at `2048` tok)**, the **lowest `8192` `MATH-500` truncations (`38/500`)**, tied `4096` `AMC 2023` record (`60.0%`), and balanced `WT2 PPL` (`21.16`).
 
-> **Paper #8 (Zenodo DOI):** [10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237) · **Code & Ledger:** [Axyndra-Research/axyndra-path-b (`v1.0.0`)](https://github.com/Axyndra-Research/axyndra-path-b) · **All Path B Models:** [huggingface.co/axyndra1](https://huggingface.co/axyndra1)
+> **Paper #8 (Zenodo DOI):** [10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237) · **Code & Ledger:** [Axyndra-Research/axyndra-path-b (`v1.0.0`)](https://github.com/Axyndra-Research/axyndra-path-b) · **All Path B Models:** [huggingface.co/Axyndra-Research](https://huggingface.co/Axyndra-Research)
 
 ![Axyndra 4B Family Benchmark Comparison](./assets/axyndra_4b_family_vs_base.png)
 
@@ -122,7 +122,7 @@ Despite descending from two distinct SFT objectives (Anchor-KL vs. Catalyst tran
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-model_id = "axyndra1/Axyndra-4B-R1-Soup"
+model_id = "Axyndra-Research/Axyndra-4B-R1-Soup"
 tok = AutoTokenizer.from_pretrained(model_id)
 model = AutoModelForCausalLM.from_pretrained(
     model_id, torch_dtype=torch.bfloat16, device_map="auto"
@@ -138,7 +138,7 @@ print(tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True
 ```
 
 ## Sibling Models
-[`Axyndra-4B-R1`](https://huggingface.co/axyndra1/Axyndra-4B-R1) · [`Axyndra-4B-R1-CatRLVR`](https://huggingface.co/axyndra1/Axyndra-4B-R1-CatRLVR) · [`Axyndra-4B-R1-Catalyzed`](https://huggingface.co/axyndra1/Axyndra-4B-R1-Catalyzed) · [`Axyndra-14B-R1`](https://huggingface.co/axyndra1/Axyndra-14B-R1) · [`Axyndra-35B-A3B-R1-LoRA`](https://huggingface.co/axyndra1/Axyndra-35B-A3B-R1-LoRA)
+[`Axyndra-4B-R1`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1) · [`Axyndra-4B-R1-CatRLVR`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1-CatRLVR) · [`Axyndra-4B-R1-Catalyzed`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1-Catalyzed) · [`Axyndra-14B-R1`](https://huggingface.co/Axyndra-Research/Axyndra-14B-R1) · [`Axyndra-35B-A3B-R1-LoRA`](https://huggingface.co/Axyndra-Research/Axyndra-35B-A3B-R1-LoRA)
 
 ## Intended Use & Limitations
 - Recommended as the balanced **all-rounder `4B`** for mixed math + tight-budget Python coding on consumer hardware.

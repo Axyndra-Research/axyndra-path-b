@@ -63,7 +63,7 @@ CARDS = {
 COLLECTIONS = [
     (
         "Axyndra Path B — 4B Frontier Reasoning",
-        "Consumer-hardware 4B reasoning models trained for $0 cloud spend that beat untouched Qwen3-14B (3.5× larger) on MATH-500, AIME 2024/2025, and AMC 2023. Paper #8 DOI: 10.5281/zenodo.25585237.",
+        "Consumer-hardware 4B reasoning models beating Qwen3-14B on MATH-500, AIME 24/25 & AMC 23 ($0 cloud spend). DOI: 10.5281/zenodo.25585237.",
         [
             ("Axyndra-4B-R1", "Flagship 4B-RLVR: 86.2% MATH-500, 40.0% AIME25, 50.0% AIME24, -35.8% tok, PPL 19.82"),
             ("Axyndra-4B-R1-CatRLVR", "4096 Cliff Breaker: 26.7% AIME24 @ 4096 record, 85.0% AMC23 @ 8192"),
@@ -73,7 +73,7 @@ COLLECTIONS = [
     ),
     (
         "Axyndra Path B — Scale-Up & Research",
-        "14B scale-up winning all 8/8 confirmation cells plus honest Qwen4-35B-A3B-FP8 regime-boundary research adapter. Paper #8 DOI: 10.5281/zenodo.25585237.",
+        "14B scale-up (8/8 wins vs Base 14B) + Qwen4-35B-A3B-FP8 regime-boundary LoRA ($0 cloud spend). DOI: 10.5281/zenodo.25585237.",
         [
             ("Axyndra-14B-R1", "86.8% MATH-500, 85.0% AMC23, WT2 PPL 13.74 (-12.5%), 8/8 wins vs Base 14B"),
             ("Axyndra-35B-A3B-R1-LoRA", "Honest regime-boundary PEFT adapter on Qwen4-35B-A3B-FP8 (PPL -7.0%, MBPP 96%)"),
@@ -108,6 +108,9 @@ def sync_collections(api: HfApi, namespace: str) -> None:
             rid = f"{namespace}/{repo_name}"
             if rid in present:
                 continue
+            if not api.repo_exists(rid, repo_type="model"):
+                print(f"  (skip, not yet in org) {rid}", flush=True)
+                continue
             api.add_collection_item(
                 collection_slug=col.slug,
                 item_id=rid,
@@ -118,10 +121,38 @@ def sync_collections(api: HfApi, namespace: str) -> None:
             print(f"  + {rid}", flush=True)
 
 
+def push_org_card(api: HfApi, namespace: str) -> None:
+    repo_id = f"{namespace}/README"
+    card_path = ROOT / "model_cards" / "ORG_README.md"
+    hero_path = ROOT / "figures" / "axyndra_4b_hero_launch_card.png"
+    assert card_path.exists(), f"Missing {card_path}"
+    assert hero_path.exists(), f"Missing {hero_path}"
+    api.create_repo(
+        repo_id=repo_id,
+        repo_type="space",
+        space_sdk="static",
+        exist_ok=True,
+        private=False,
+    )
+    ops = [
+        CommitOperationAdd(path_in_repo="README.md", path_or_fileobj=str(card_path)),
+        CommitOperationAdd(path_in_repo=f"assets/{hero_path.name}", path_or_fileobj=str(hero_path)),
+    ]
+    api.create_commit(
+        repo_id=repo_id,
+        repo_type="space",
+        operations=ops,
+        commit_message="Publish Axyndra Research organization card and hero launch visual",
+    )
+    print(f"[ORG_CARD_OK] https://huggingface.co/spaces/{repo_id}", flush=True)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--namespace", default="axyndra1")
+    ap.add_argument("--namespace", default="Axyndra-Research")
+    ap.add_argument("--move-from", default="", help="Optional source namespace for instant server-side move_repo")
     ap.add_argument("--token-file", default="")
+    ap.add_argument("--org-card", action="store_true")
     ap.add_argument("--collections", action="store_true")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--only", choices=sorted(CARDS.keys()))
@@ -139,6 +170,11 @@ def main() -> int:
         card_path = ROOT / card_rel
         assert card_path.exists(), f"Missing {card_path}"
         repo_id = f"{args.namespace}/{name}"
+        if args.move_from and args.move_from != args.namespace:
+            src_id = f"{args.move_from}/{name}"
+            if api.repo_exists(src_id, repo_type="model") and not api.repo_exists(repo_id, repo_type="model"):
+                api.move_repo(from_id=src_id, to_id=repo_id, repo_type="model")
+                print(f"[MOVED] {src_id} -> {repo_id}", flush=True)
         ops = [CommitOperationAdd(path_in_repo="README.md", path_or_fileobj=str(card_path))]
         for a in assets:
             apth = ROOT / a
@@ -152,6 +188,8 @@ def main() -> int:
         )
         print(f"[CARD_OK] https://huggingface.co/{repo_id} ({len(assets)} assets)", flush=True)
 
+    if args.org_card:
+        push_org_card(api, args.namespace)
     if args.collections:
         sync_collections(api, args.namespace)
     return 0

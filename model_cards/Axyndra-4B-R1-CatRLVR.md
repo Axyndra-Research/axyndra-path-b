@@ -96,9 +96,9 @@ model-index:
 
 ![Catalyzed Finetuning and Path B Champions](./assets/axyndra_catalyzed_breakthrough_card.png)
 
-**`axyndra1/Axyndra-4B-R1-CatRLVR`** stacks **120 updates of Adaptive-Budget Thinking DAPO/GRPO RLVR** directly on top of our **Catalyzed Finetuning (`arXiv:2612.34081`)** `Qwen/Qwen3-4B` checkpoint. It delivers the strongest **consumer-budget `4,096` performance** in the entire Path B lineup while tying the **all-time `8,192` `AMC 2023` record (`85.0%`)** — and monotonically *improving* held-out chat retention throughout RLVR (`NLL 2.374 → 2.358`).
+**`Axyndra-Research/Axyndra-4B-R1-CatRLVR`** stacks **120 updates of Adaptive-Budget Thinking DAPO/GRPO RLVR** directly on top of our **Catalyzed Finetuning (`arXiv:2612.34081`)** `Qwen/Qwen3-4B` checkpoint. It delivers the strongest **consumer-budget `4,096` performance** in the entire Path B lineup while tying the **all-time `8,192` `AMC 2023` record (`85.0%`)** — and monotonically *improving* held-out chat retention throughout RLVR (`NLL 2.374 → 2.358`).
 
-> **Paper #8 (Zenodo DOI):** [10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237) · **Code & Ledger:** [Axyndra-Research/axyndra-path-b (`v1.0.0`)](https://github.com/Axyndra-Research/axyndra-path-b) · **All Path B Models:** [huggingface.co/axyndra1](https://huggingface.co/axyndra1)
+> **Paper #8 (Zenodo DOI):** [10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237) · **Code & Ledger:** [Axyndra-Research/axyndra-path-b (`v1.0.0`)](https://github.com/Axyndra-Research/axyndra-path-b) · **All Path B Models:** [huggingface.co/Axyndra-Research](https://huggingface.co/Axyndra-Research)
 
 ---
 
@@ -148,7 +148,7 @@ model-index:
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-model_id = "axyndra1/Axyndra-4B-R1-CatRLVR"
+model_id = "Axyndra-Research/Axyndra-4B-R1-CatRLVR"
 tok = AutoTokenizer.from_pretrained(model_id)
 model = AutoModelForCausalLM.from_pretrained(
     model_id, torch_dtype=torch.bfloat16, device_map="auto"
@@ -164,7 +164,7 @@ print(tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True
 ```
 
 ## Sibling Models
-[`Axyndra-4B-R1`](https://huggingface.co/axyndra1/Axyndra-4B-R1) · [`Axyndra-4B-R1-Catalyzed`](https://huggingface.co/axyndra1/Axyndra-4B-R1-Catalyzed) · [`Axyndra-4B-R1-Soup`](https://huggingface.co/axyndra1/Axyndra-4B-R1-Soup) · [`Axyndra-14B-R1`](https://huggingface.co/axyndra1/Axyndra-14B-R1) · [`Axyndra-35B-A3B-R1-LoRA`](https://huggingface.co/axyndra1/Axyndra-35B-A3B-R1-LoRA)
+[`Axyndra-4B-R1`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1) · [`Axyndra-4B-R1-Catalyzed`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1-Catalyzed) · [`Axyndra-4B-R1-Soup`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1-Soup) · [`Axyndra-14B-R1`](https://huggingface.co/Axyndra-Research/Axyndra-14B-R1) · [`Axyndra-35B-A3B-R1-LoRA`](https://huggingface.co/Axyndra-Research/Axyndra-35B-A3B-R1-LoRA)
 
 ## Intended Use & Limitations
 - Single-seed greedy decoding on `n=30–40` Olympiad sets carries ±1–3 item binomial variance.

@@ -29,6 +29,7 @@ Do **not** interrupt or reprioritize active Path B runs until Path B ships:
 ### Path D — Repo-Scale Coding & Tool-Use via Sandboxed Verifier RLVR
 - **Goal:** Stack autonomous software-engineering & CLI/tool-use capability onto the same `Qwen4-35B-A3B` backbone without losing Path B reasoning or Path C GUI control.
 - **Method:** Catalyzed SFT on multi-turn repo-debugging trajectories (`SWE-bench` / `SWE-smith` / `R2E-Gym` style) → Docker-sandboxed RLVR rewarded directly by unit tests, compilers, and git diffs.
+- **Candidate Dataset (bookmarked, not downloaded yet):** [`aimar00/OpenFrontier-10K`](https://huggingface.co/datasets/aimar00/OpenFrontier-10K) (MIT repo, `10,051` frontier traces with `default` SFT, `preferences` DPO, and `rollouts` GRPO splits across SWE, GPU kernels, AI/ML research, stretch math, low-hallucination, and long-context — also a candidate for an optional Round-2 continual Catalyzed trial on `Axyndra-4B-R1` / `14B-R1`). *Pre-use gate: full exact + 13-gram decontamination audit, verification-method check, and upstream provider ToS review.*
 
 ### Path E — Consumer-Hardware Serving Co-Design (Single 24 GB GPU Target)
 - **Goal:** Make the multi-skill `Axyndra-35B-A3B` agent run at interactive SOTA speed on a single consumer 24 GB GPU (RTX 4090 / 3090 / 5090).

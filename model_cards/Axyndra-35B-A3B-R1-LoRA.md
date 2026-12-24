@@ -72,7 +72,7 @@ model-index:
 > [!IMPORTANT]
 > **Honest Regime Boundary Disclosure:** This adapter is published transparently to document **where off-policy `DeepSeek-R1` SFT stops helping**. It improves **fluency (`WT2 PPL −7.0%`), chat NLL (`−17.1%`), `think_2048` `MATH-500 dev`, and `MBPP`**, while **slightly regressing `think_4096` Olympiad math** because `Qwen4-35B-A3B-FP8`'s native reasoning is already shorter and sharper than off-policy R1 traces. Preprint: [Paper #8 · DOI 10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237).
 
-> **Paper #8 (Zenodo DOI):** [10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237) · **Code & Ledger:** [Axyndra-Research/axyndra-path-b (`v1.0.0`)](https://github.com/Axyndra-Research/axyndra-path-b) · **All Path B Models:** [huggingface.co/axyndra1](https://huggingface.co/axyndra1)
+> **Paper #8 (Zenodo DOI):** [10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237) · **Code & Ledger:** [Axyndra-Research/axyndra-path-b (`v1.0.0`)](https://github.com/Axyndra-Research/axyndra-path-b) · **All Path B Models:** [huggingface.co/Axyndra-Research](https://huggingface.co/Axyndra-Research)
 
 ![Axyndra 35B vs Base Regime Boundary Comparison](./assets/axyndra_35b_vs_base.png)
 
@@ -115,7 +115,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import PeftModel
 
 base_id = "Qwen/Qwen4-35B-A3B-FP8"
-adapter_id = "axyndra1/Axyndra-35B-A3B-R1-LoRA"
+adapter_id = "Axyndra-Research/Axyndra-35B-A3B-R1-LoRA"
 
 tok = AutoTokenizer.from_pretrained(base_id, trust_remote_code=True)
 base = AutoModelForCausalLM.from_pretrained(base_id, trust_remote_code=True, device_map="auto")
@@ -132,7 +132,7 @@ print(txt)
 ```
 
 ## Sibling Models (Recommended for Reasoning Gains)
-[`Axyndra-4B-R1`](https://huggingface.co/axyndra1/Axyndra-4B-R1) · [`Axyndra-4B-R1-CatRLVR`](https://huggingface.co/axyndra1/Axyndra-4B-R1-CatRLVR) · [`Axyndra-4B-R1-Catalyzed`](https://huggingface.co/axyndra1/Axyndra-4B-R1-Catalyzed) · [`Axyndra-4B-R1-Soup`](https://huggingface.co/axyndra1/Axyndra-4B-R1-Soup) · [`Axyndra-14B-R1`](https://huggingface.co/axyndra1/Axyndra-14B-R1)
+[`Axyndra-4B-R1`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1) · [`Axyndra-4B-R1-CatRLVR`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1-CatRLVR) · [`Axyndra-4B-R1-Catalyzed`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1-Catalyzed) · [`Axyndra-4B-R1-Soup`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1-Soup) · [`Axyndra-14B-R1`](https://huggingface.co/Axyndra-Research/Axyndra-14B-R1)
 
 ## Citation
 ```bibtex

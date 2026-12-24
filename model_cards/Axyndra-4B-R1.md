@@ -95,11 +95,11 @@ model-index:
 
 ![Axyndra-4B-R1 Hero Launch Card](./assets/axyndra_4b_hero_launch_card.png)
 
-**`axyndra1/Axyndra-4B-R1`** is the flagship reasoning model of **Axyndra Path B v1.0.0**, trained from `Qwen/Qwen3-4B` on consumer hardware (`$0.00` cloud spend) using **4,800 strictly 13-gram decontaminated concise `DeepSeek-R1` traces** followed by **120 updates of memory-lean Adaptive-Budget Thinking DAPO/GRPO RLVR**.
+**`Axyndra-Research/Axyndra-4B-R1`** is the flagship reasoning model of **Axyndra Path B v1.0.0**, trained from `Qwen/Qwen3-4B` on consumer hardware (`$0.00` cloud spend) using **4,800 strictly 13-gram decontaminated concise `DeepSeek-R1` traces** followed by **120 updates of memory-lean Adaptive-Budget Thinking DAPO/GRPO RLVR**.
 
 At practical consumer budgets (`4,096` and `8,192` tokens), this **4B** checkpoint **eliminates the overthinking cliff** and **outperforms untouched `Qwen/Qwen3-14B` (3.5× larger) on all 4/4 `n=600` confirmation suites** while generating **35.8% fewer tokens** and improving WikiText-2 perplexity by **−22.4%**.
 
-> **Paper #8 (Zenodo DOI):** [10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237) · **Code & Ledger:** [Axyndra-Research/axyndra-path-b (`v1.0.0`)](https://github.com/Axyndra-Research/axyndra-path-b) · **All Path B Models:** [huggingface.co/axyndra1](https://huggingface.co/axyndra1)
+> **Paper #8 (Zenodo DOI):** [10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237) · **Code & Ledger:** [Axyndra-Research/axyndra-path-b (`v1.0.0`)](https://github.com/Axyndra-Research/axyndra-path-b) · **All Path B Models:** [huggingface.co/Axyndra-Research](https://huggingface.co/Axyndra-Research)
 
 ---
 
@@ -144,12 +144,12 @@ All scores strictly extract answers **after** the closing `</think>` tag; answer
 ## Sibling Models in Axyndra Path B
 | Repository | Method | Best Operating Point |
 |---|---|---|
-| **[`axyndra1/Axyndra-4B-R1`](https://huggingface.co/axyndra1/Axyndra-4B-R1)** *(this)* | Anchor-KL SFT + RLVR | Flagship overall (`908/1200`), **`40.0%` AIME25**, `WT2 PPL 19.82` |
-| [`axyndra1/Axyndra-4B-R1-CatRLVR`](https://huggingface.co/axyndra1/Axyndra-4B-R1-CatRLVR) | Catalyzed SFT + RLVR | Best `4096` cliff breaker (**`26.7%` AIME24**, `36/100` Oly.), **`85.0%` AMC23** |
-| [`axyndra1/Axyndra-4B-R1-Catalyzed`](https://huggingface.co/axyndra1/Axyndra-4B-R1-Catalyzed) | Pure Catalyzed SFT (`0` RLVR) | Best `8192` AIME24 (**`53.3%`**) & Olympiad (**`59/100`**) |
-| [`axyndra1/Axyndra-4B-R1-Soup`](https://huggingface.co/axyndra1/Axyndra-4B-R1-Soup) | 50/50 BF16 `RLVR + CatRLVR` | Best `think_2048` code (**`85.7%` HE**), lowest `MATH` truncs (`38/500`) |
-| [`axyndra1/Axyndra-14B-R1`](https://huggingface.co/axyndra1/Axyndra-14B-R1) | `Qwen3-14B` Anchor-KL SFT | **`86.8%` MATH-500**, **`85.0%` AMC23**, `WT2 PPL 13.74` (`8/8` wins) |
-| [`axyndra1/Axyndra-35B-A3B-R1-LoRA`](https://huggingface.co/axyndra1/Axyndra-35B-A3B-R1-LoRA) | `Qwen4-35B` PEFT LoRA | Research artifact documenting off-policy conciseness regime boundary |
+| **[`Axyndra-Research/Axyndra-4B-R1`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1)** *(this)* | Anchor-KL SFT + RLVR | Flagship overall (`908/1200`), **`40.0%` AIME25**, `WT2 PPL 19.82` |
+| [`Axyndra-Research/Axyndra-4B-R1-CatRLVR`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1-CatRLVR) | Catalyzed SFT + RLVR | Best `4096` cliff breaker (**`26.7%` AIME24**, `36/100` Oly.), **`85.0%` AMC23** |
+| [`Axyndra-Research/Axyndra-4B-R1-Catalyzed`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1-Catalyzed) | Pure Catalyzed SFT (`0` RLVR) | Best `8192` AIME24 (**`53.3%`**) & Olympiad (**`59/100`**) |
+| [`Axyndra-Research/Axyndra-4B-R1-Soup`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1-Soup) | 50/50 BF16 `RLVR + CatRLVR` | Best `think_2048` code (**`85.7%` HE**), lowest `MATH` truncs (`38/500`) |
+| [`Axyndra-Research/Axyndra-14B-R1`](https://huggingface.co/Axyndra-Research/Axyndra-14B-R1) | `Qwen3-14B` Anchor-KL SFT | **`86.8%` MATH-500**, **`85.0%` AMC23**, `WT2 PPL 13.74` (`8/8` wins) |
+| [`Axyndra-Research/Axyndra-35B-A3B-R1-LoRA`](https://huggingface.co/Axyndra-Research/Axyndra-35B-A3B-R1-LoRA) | `Qwen4-35B` PEFT LoRA | Research artifact documenting off-policy conciseness regime boundary |
 
 ---
 
@@ -172,7 +172,7 @@ All scores strictly extract answers **after** the closing `</think>` tag; answer
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-model_id = "axyndra1/Axyndra-4B-R1"
+model_id = "Axyndra-Research/Axyndra-4B-R1"
 tok = AutoTokenizer.from_pretrained(model_id)
 model = AutoModelForCausalLM.from_pretrained(
     model_id, torch_dtype=torch.bfloat16, device_map="auto"
@@ -191,7 +191,7 @@ print(tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True
 ```python
 from vllm import LLM, SamplingParams
 
-llm = LLM(model="axyndra1/Axyndra-4B-R1", dtype="bfloat16", max_model_len=9216)
+llm = LLM(model="Axyndra-Research/Axyndra-4B-R1", dtype="bfloat16", max_model_len=9216)
 sp = SamplingParams(temperature=0.0, max_tokens=4096)
 ```
 

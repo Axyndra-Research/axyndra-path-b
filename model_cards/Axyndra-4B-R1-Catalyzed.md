@@ -84,11 +84,11 @@ model-index:
 
 ![Catalyzed Finetuning Breakthrough Card](./assets/axyndra_catalyzed_breakthrough_card.png)
 
-**`axyndra1/Axyndra-4B-R1-Catalyzed`** is a **pure SFT** (`0` RLVR, `0` Anchor-KL) experiment implementing exact three-phase **Catalyzed Finetuning** ([Wu, Chavan & Raghunathan, `arXiv:2612.34081`](https://arxiv.org/abs/2612.34081)) on `Qwen/Qwen3-4B`.
+**`Axyndra-Research/Axyndra-4B-R1-Catalyzed`** is a **pure SFT** (`0` RLVR, `0` Anchor-KL) experiment implementing exact three-phase **Catalyzed Finetuning** ([Wu, Chavan & Raghunathan, `arXiv:2612.34081`](https://arxiv.org/abs/2612.34081)) on `Qwen/Qwen3-4B`.
 
 Trained on the **exact same `4,800` traces, seed (`20261222`), and `300`-step schedule** as our Anchor-KL baseline (`4B-SFT1`), Catalyst transplant unlocked **`1.66×` greater weight plasticity**, jumping **`AIME 2024` by `+20.0 pp` (`33.3% → 53.3%`)** and reaching the **#1 combined `8192` Olympiad score (`59/100`)** of any Path B `4B` model — without a single step of RLVR!
 
-> **Paper #8 (Zenodo DOI):** [10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237) · **Code & Ledger:** [Axyndra-Research/axyndra-path-b (`v1.0.0`)](https://github.com/Axyndra-Research/axyndra-path-b) · **All Path B Models:** [huggingface.co/axyndra1](https://huggingface.co/axyndra1)
+> **Paper #8 (Zenodo DOI):** [10.5281/zenodo.25585237](https://doi.org/10.5281/zenodo.25585237) · **Code & Ledger:** [Axyndra-Research/axyndra-path-b (`v1.0.0`)](https://github.com/Axyndra-Research/axyndra-path-b) · **All Path B Models:** [huggingface.co/Axyndra-Research](https://huggingface.co/Axyndra-Research)
 
 ---
 
@@ -122,7 +122,7 @@ Trained on the **exact same `4,800` traces, seed (`20261222`), and `300`-step sc
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-model_id = "axyndra1/Axyndra-4B-R1-Catalyzed"
+model_id = "Axyndra-Research/Axyndra-4B-R1-Catalyzed"
 tok = AutoTokenizer.from_pretrained(model_id)
 model = AutoModelForCausalLM.from_pretrained(
     model_id, torch_dtype=torch.bfloat16, device_map="auto"
@@ -138,11 +138,11 @@ print(tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True
 ```
 
 ## Sibling Models
-[`Axyndra-4B-R1`](https://huggingface.co/axyndra1/Axyndra-4B-R1) · [`Axyndra-4B-R1-CatRLVR`](https://huggingface.co/axyndra1/Axyndra-4B-R1-CatRLVR) · [`Axyndra-4B-R1-Soup`](https://huggingface.co/axyndra1/Axyndra-4B-R1-Soup) · [`Axyndra-14B-R1`](https://huggingface.co/axyndra1/Axyndra-14B-R1) · [`Axyndra-35B-A3B-R1-LoRA`](https://huggingface.co/axyndra1/Axyndra-35B-A3B-R1-LoRA)
+[`Axyndra-4B-R1`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1) · [`Axyndra-4B-R1-CatRLVR`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1-CatRLVR) · [`Axyndra-4B-R1-Soup`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1-Soup) · [`Axyndra-14B-R1`](https://huggingface.co/Axyndra-Research/Axyndra-14B-R1) · [`Axyndra-35B-A3B-R1-LoRA`](https://huggingface.co/Axyndra-Research/Axyndra-35B-A3B-R1-LoRA)
 
 ## Intended Use & Limitations
 - Best suited for deep-thinking (`8192`) math/Olympiad reasoning and research on Catalyzed Finetuning plasticity.
-- For tighter `4096` budgets, prefer [`axyndra1/Axyndra-4B-R1-CatRLVR`](https://huggingface.co/axyndra1/Axyndra-4B-R1-CatRLVR) or [`axyndra1/Axyndra-4B-R1`](https://huggingface.co/axyndra1/Axyndra-4B-R1).
+- For tighter `4096` budgets, prefer [`Axyndra-Research/Axyndra-4B-R1-CatRLVR`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1-CatRLVR) or [`Axyndra-Research/Axyndra-4B-R1`](https://huggingface.co/Axyndra-Research/Axyndra-4B-R1).
 - Single-seed greedy decoding on `n=30–40` sets carries ±1–3 item binomial variance.
 - License: Apache 2.0.
 
