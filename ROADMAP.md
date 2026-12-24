@@ -12,7 +12,7 @@ Do **not** interrupt or reprioritize active Path B runs until Path B ships:
 ---
 
 ## Planned Post-Path-B Roadmap
-**Status for Paths C–F:** `PLANNED` (deferred until Path B ships; no downloads or new jobs started).
+**Status for Paths C–G:** `PLANNED` (deferred until Path B ships; no downloads or new jobs started).
 
 ### Path C — Catalyzed Multimodal Computer-Use (`Qwen4-35B-A3B-FP8`)
 - **Goal:** Add visual desktop GUI control onto `Qwen4-35B-A3B-FP8` (native `Qwen4MoeForConditionalGeneration` VLM, 3B active params) without regressing math, coding, or chat.
@@ -56,3 +56,15 @@ Do **not** interrupt or reprioritize active Path B runs until Path B ships:
   - **Render-and-Verify RLVR:** Headless Chromium (Playwright/WebGL) and/or Blender renders 3–4 camera angles per rollout; hybrid reward combines hard deterministic checks (zero JS/WebGL/Python errors, non-blank/framed viewport, `y = 0` grounding, voxel connected-component anti-floating check, minimum geometric complexity) with an offline **multi-view VLM judge** (e.g., `Qwen4-35B-A3B` on Spark GB10).
   - **Novel Scientific Question:** Test whether Catalyzed Finetuning on a looped latent-recurrence architecture (GDP + Attention) cleanly preserves elastic loop scaling across $K = 1 \to 4$ loops.
 - **Eval Gates:** `AIME25` / `MATH-500` / `SWE-bench` / `WT2 PPL` retention checks across $K \in \{1, 2, 4\}$ loops, plus render pass rate, programmatic geometry/grounding checks, and blind multi-view visual quality rubric (`VoxelCodeBench`-style spatial coding tasks).
+
+### Path G — Zero-Tax Modality Grafting (`Dory2.0-4B-Vision` Pocket Multimodal Computer-Use)
+- **Status:** `PLANNED` (scheduled strictly **after** `Axyndra-4B-R2` / Paper #9, `Qwen4-35B` `PB-E010`, and our base `Dory2.0-4B` Catalyzed + loop-distillation + 3D improvements complete — no downloads or jobs yet).
+- **Goal & Hypothesis:** Graft a native/dynamic-resolution vision encoder onto our improved text-only `Dory2.0-4B` backbone (~2.5 GB NVFP4 / ~8 GB BF16, hybrid Gated DeltaProduct + Attention, elastic $K = 1\text{–}4$ loops, 256K context) using **Catalyzed Finetuning** (`arXiv:2612.34081`) to build a ~3–4 GB edge/desktop GUI + CLI + 3D multimodal agent with zero (or near-zero) "multimodal forgetting tax" on text math/coding reasoning. Target paper angle: *"Zero-Tax Vision Grafting onto a Looped-Hybrid Reasoning Model via Catalyzed Finetuning."*
+- **Architecture:** Native/dynamic-resolution ViT (`SigLIP-2 NaFlex`, `Qwen2.5-ViT`, or `MoonViT` with 2D spatial embeddings — not fixed `384x384`) + lightweight MLP projector (`~10M–40M` params) into `Dory2.0-4B`.
+- **Staged Execution Sequence:**
+  0. **Gate 0 — 2D Coordinate Sanity Probe (~30 min):** Synthetic grid-clicking test confirming `(x, y)` spatial precision propagates cleanly through Dory's hybrid GDP + Attention stack across $K = 1 \to 4$ loops before full training.
+  1. **Round 1 — Projector Alignment + Catalyzed General Vision SFT:** Freeze `Dory2.0-4B` (`0%` text forgetting) to align the MLP projector on clean image-caption/OCR/chart pairs, then run Stage-2 Catalyzed Visual Tuning (`FineWeb-Edu` Catalyst LoRA + Vision Task LoRA + projector, $\lambda \in [0.50, 0.75]$).
+  2. **Round 2 — High-Res OCR, Diagrams & Desktop GUI:** Escalate to dense OCR, charts, STEM diagrams, code screenshots, and desktop GUI grounding (reusing clean Path C corpora like `stage2_combined_functional_v1.jsonl` + local `Qwen4-35B-A3B` teacher trajectories; optionally lightly unfreezing top ViT layers at small LR).
+  3. **Round 3 — Multimodal Verifier RLVR ("Latent Visual Thinking"):** Verifier-gated RLVR on visual math, chart QA, GUI click accuracy, and screenshot-to-code, leveraging elastic recurrence ($K = 1$ fast routine clicks, $K = 4$ latent visual reasoning on dense UIs).
+- **Eval Gates:** `ScreenSpot-v2 Desktop`, `ScreenSpot-Pro dev300` (keeping `confirm_sealed` strictly sealed), `ChartQA` / `DocVQA` / `MathVista`, paired with full text-retention verification (`AIME25`, `MATH-500`, `SWE-bench`, `WT2 PPL` across $K \in \{1, 2, 4\}$).
+- **Future Modality Extension:** Apply the same zero-tax Catalyzed grafting recipe to **Audio/Voice** (`Whisper` / audio encoder + projector).
