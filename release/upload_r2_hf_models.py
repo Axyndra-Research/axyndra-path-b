@@ -42,7 +42,7 @@ UPLOAD_JOBS = [
         "export_dir": "exports/Axyndra-4B-R2-Cat-L050",
         "repo_name": "Axyndra-4B-R2-Cat-L050",
         "card_file": "model_cards/Axyndra-4B-R2.md",
-        "banner": "> **This repository hosts `Axyndra-4B-R2-Cat-L050`** — Round-2 Continual Catalyzed SFT (`λ=0.50`, ZERO RLVR): **Tier 1 Champion `1,497/2,311 (64.8%)`** (`GPQA 34.3%` / `2.6×` Base, `MMLU-Pro 62.1%`, `IFEval 75.8%`, `MBPP+ 74.1%`), lowest drift **`mean_kl = 0.0226`**, `WT2 16K = 18.49`.\n\n",
+        "banner": "> **This repository hosts `Axyndra-4B-R2-Cat-L050`** — Round-2 Continual Catalyzed SFT (`λ=0.50`, ZERO RLVR): **Tier 1 Champion `1,497/2,311 (64.8%)`** (`GPQA 34.3%` / `2.6×` Base, `MMLU-Pro 62.1%`, `IFEval 75.8%`, `MBPP+ 74.1%`), **`896/1,200 (74.7%)`** Math (`8K: 477/600 = 79.5%, MATH-500 85.2%`), lowest drift **`mean_kl = 0.0226`**, `WT2 16K = 18.49`.\n\n",
     },
 ]
 

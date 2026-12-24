@@ -286,7 +286,11 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
 - **`PB-R2-SOUP-4B-QUICK-4090` (`results/PB-R2-SOUP-4B-QUICK-4090.json`, `4,842.99s`, Local RTX 4090):**
   - `nothink_512 = 110/210 (52.4%)` (`MATH 9/30`, `AIME24 1/30`, `AMC23 5/40`, `GSM8K 48/50 [96.0%]`, `MBPP 16/25`, **`HE 31/35 [88.6%]`**).
   - `think_2048 = 131/210 (62.4%)` (`MATH 17/30 [1,508.4t]`, `AIME24 1/30`, `AMC23 16/40`, `GSM8K 49/50 [98.0%]`, `MBPP 20/25`, `HE 28/35`). Honest trade-off: `R2-Soup` trades ultra-short `2,048t` sprint (`R2-Cat-L075 148/210`, `R2-CatRLVR 147/210`) for deeper reasoning (`1,508t` vs `1,061t`), unlocking its massive `+31` advantage at `4K+8K` (`933/1,200`).
-- **Follow-Up Rigor Run:** Running **`PB-R2-CAT-L050-4B-CONFIRM-N600`** on Spark RTX 3090 to complete the parent-vs-soup `n=1,200` comparison table for Paper #9 + selecting official **`Axyndra-4B-R2`** HF release.
+- **`PB-R2-CAT-L050-4B-CONFIRM-N600` (`results/PB-R2-CAT-L050-4B-CONFIRM-N600.json`, `3,398.75s`, Spark RTX 3090 vLLM) — PROVES SUPER-ADDITIVE SOUP SYNERGY:**
+  - `confirm_think_4096`: `419/600 (69.83%)` (`MATH-500 382/500 [76.4%, t=90, 2,062.4t]`, `AIME25 6/30 [20.0%]`, `AIME24 5/30 [16.7%]`, `AMC23 26/40 [65.0%]`).
+  - `confirm_think_8192`: **`477/600 (79.50%)`** (`MATH-500 426/500 [85.2%, t=39, 2,503.0t]`, `AIME25 7/30 [23.3%]`, `AIME24 13/30 [43.3%]`, `AMC23 31/40 [77.5%]`).
+  - **Combined `n=1,200`: `896/1,200 (74.67%)`** (ZERO RLVR!). **Soup (`0.5 * L050 + 0.5 * CatRLVR`) beats BOTH parents on BOTH budgets:** `4K: 451` vs `419 / 436` (**`+32 / +15`**), `8K: 482` vs `477 / 466` (**`+5 / +16`**), **Combined `933` vs `896 / 902` (`+37 / +31` super-additive synergy!!)**.
+- **Follow-Up Rigor Run:** Complete — all 10 Paper #9 flagship cells verified! Shipping `Axyndra-4B-R2`, `Axyndra-4B-R2-CatRLVR`, and `Axyndra-4B-R2-Cat-L050` to `Axyndra-Research` on HuggingFace + publishing Paper #9.
 
 ---
 
