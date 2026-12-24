@@ -1,0 +1,13 @@
+Create a realistic 3D skeleton warrior that walks around, in one self-contained HTML file. Build everything in code: the model, the materials, the animation and the scene. No downloaded models, textures or images.
+
+THE SKELETON: a man-sized, anatomically believable human skeleton that has been in the ground for a long time. Give it a real skull with deep eye sockets, a nose cavity, cheekbones, separate teeth and a jaw that moves; a spine made of individual vertebrae; a curved ribcage you can see through, with collarbones and shoulder blades; a proper pelvis; two bones in each forearm; kneecaps; and jointed fingers and toes. The bone is old and stained, darker in the recesses and worn pale on the edges. A faint ember glow sits deep in the eye sockets.
+
+THE GEAR: a dented iron helmet, a leather strap across the chest, a belt with a torn cloth skirt that swings as it moves, a notched iron sword in the right hand and a round wooden shield with an iron rim and boss on the left arm. The hand really grips the sword.
+
+THE WALK: it wanders a small patch of night moor on its own, turning naturally and sometimes stopping to look around before it moves on. The walk is heavy and slightly uneven, like something that should not be walking. Feet plant on the ground without sliding, knees bend the right way, and the hips, spine, shoulders and head all take part.
+
+THE SCENE: wet mud, sparse grass and a few stones, cold moonlight from behind and one warm torch on a post. Realistic lighting with soft shadows, so the skeleton looks like it belongs in a modern action RPG. Not low-poly, not cartoon, not pixel art.
+
+THE CAMERA: starts on a three-quarter view with the whole skeleton large in the frame and follows it smoothly. Drag to orbit, scroll to zoom in close enough to inspect the skull. No other interface.
+
+It should run smoothly at 1080p on a good graphics card. Take screenshots while you work, from the front, the side and close up, and keep improving it until it looks right.
