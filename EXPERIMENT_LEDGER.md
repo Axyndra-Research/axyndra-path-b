@@ -246,3 +246,9 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
   - **`R2-CAT-L075` (`λ=0.75`):** `WT2 4K=23.0878 | 16K=18.5734 | chat_nll=5.17398 |` **`mean_kl=0.110584`** (**`-57.1%` LESS KL drift vs `STD-L075`!**)
   - `R2-CAT-L100` (`λ=1.00`): `WT2 4K=23.4069 | 16K=18.7858 | chat_nll=4.97266 | mean_kl=0.392415`
   - `R2-STD-L075` (`λ=0.75`): `WT2 4K=19.2392 | 16K=15.5676 | chat_nll=4.14326 |` **`mean_kl=0.257630`** (`max_kl=0.393170`)
+- **Complete 5-Point `λ` Curve (`L0625` + `L050 nothink_512`, Local RTX 4090, `1h40m40s`):**
+  - `PB-R2-CAT-L0625-4B-METRICS-4090` (`results/PB-R2-CAT-L0625-4B-METRICS-4090.json`, `66.73s`): `WT2 4K=22.9587 | 16K=18.5097 | chat_nll=5.35913 | mean_kl_vs_r1=0.049984 | max_kl=0.118320 | OF10K 201K NLL=1.40686 (PPL=4.0831)`.
+  - `PB-R2-CAT-L0625-4B-QUICK-4090` (`results/PB-R2-CAT-L0625-4B-QUICK-4090.json`, `5,408.49s`): **`think_2048 = 134/210 (63.8%)`** (`MATH 19/30`, `AIME24 0/30`, `AMC23 15/40`, `GSM8K 49/50`, `MBPP 21/25`, `HE 30/35`).
+  - `PB-R2-CAT-L0625-4B-NOTHINK-4090` (`results/PB-R2-CAT-L0625-4B-NOTHINK-4090.json`): `nothink_512 = 110/210 (52.4%)` (`MATH 9/30`, `AIME24 1/30`, `AMC23 5/40`, `GSM8K 48/50`, `MBPP 17/25`, `HE 30/35`).
+  - `PB-R2-CAT-L050-4B-NOTHINK-4090` (`results/PB-R2-CAT-L050-4B-NOTHINK-4090.json`, `264.42s`): **`nothink_512 = 113/210 (53.8% — highest Catalyzed nothink!)`** (`MATH 11/30`, `AIME24 1/30`, `AMC23 5/40`, `GSM8K 49/50`, `MBPP 16/25`, `HE 31/35`).
+  - **Inverted-U `think_2048` Curve (`/210`):** `λ=0.00: 115` → `0.50: 124` → `0.625: 134` → **`0.75: 148 ★`** → `1.00: 100`.

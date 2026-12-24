@@ -1,0 +1,23 @@
+{
+  "run_id": "PB-R2-CAT-L0625-4B-METRICS-4090",
+  "wt2_ppl_4096": 22.9587,
+  "wt2_ppl_16384": 18.5097,
+  "chat_nll": 5.35913,
+  "mean_kl_vs_r1": 0.049984,
+  "max_kl_vs_r1": 0.11832,
+  "of10k_heldout_nll": 1.40686,
+  "of10k_heldout_ppl": 4.0831,
+  "of10k_n_tokens": 201230,
+  "of10k_by_domain": {
+    "ai_research": 1.2782,
+    "calibration_style": 1.1401,
+    "cyber": 1.3476,
+    "engineering_swe": 1.0986,
+    "kernel": 1.671,
+    "low_refusal_aligned": 2.256,
+    "ml_math": 1.1946,
+    "omniscience_cal": 1.6558,
+    "terminal_code": 1.5927
+  },
+  "elapsed_sec": 66.73
+}
