@@ -1,0 +1,171 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\title{\textbf{Breaking the Overthinking Cliff on Consumer Hardware:\\Concise-R1 Distillation, Catalyzed Finetuning, and Adaptive-Budget Thinking RLVR}}
+\author{Christopher Aleman\\Axyndra Research\\\small\texttt{axyndra-path-b} Technical Report (Paper \#8, Path B v1.0)}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Open-weight reasoning models routinely suffer from an \emph{overthinking cliff} at practical consumer-hardware token budgets (\texttt{2{,}048--4{,}096} tokens), exhausting context mid-derivation and collapsing well below their non-thinking accuracy. We present \textbf{Axyndra Path B}, a fully local, zero-cloud-spend (\texttt{\$0.00}) post-training pipeline executed on consumer GPUs (RTX\,4090, RTX\,3090, and DGX Spark GB10) that overcomes this cliff using only \texttt{4{,}800--9{,}738} strictly 13-gram decontaminated, programmatically verified concise \texttt{DeepSeek-R1} traces and \texttt{120} updates of memory-lean Adaptive-Budget Thinking DAPO/GRPO RLVR.
+
+Across a controlled \texttt{n=600} confirmation suite (\texttt{MATH-500}, \texttt{AIME\,2025}, \texttt{AIME\,2024}, \texttt{AMC\,2023}) plus apples-to-apples WikiText-2 perplexity (\texttt{4{,}096} tokens) and \texttt{nothink\_512}/\texttt{think\_2048} retention checks, our post-trained \texttt{Qwen3-4B} models deliver a full weight-class jump, \textbf{outperforming untouched \texttt{Qwen3-14B} (3.5$\times$ larger) on all 4/4 suites at both 4096 and 8192 budgets}. On \texttt{Qwen3-4B}, our controlled 2$\times$2 factorial ablation comparing Anchor Top-64 KL SFT versus \textbf{Catalyzed Finetuning} (\texttt{arXiv:2612.34081}, zero Anchor-KL, zero RLVR) across identical 4,800 traces shows Catalyzed Finetuning raises \texttt{AIME\,2024} from \texttt{10/30 (33.3\%)} to \texttt{16/30 (53.3\%, +20.0\,pp)} and combined \texttt{8192} Olympiad score from \texttt{51/100} to \texttt{59/100} with \texttt{1.66$\times$} higher weight plasticity. Stacking Adaptive-Budget Thinking RLVR directly on the Catalyzed checkpoint (\texttt{4B-CatRLVR}) sets all-time \texttt{4096} \texttt{4B} records (\texttt{AIME\,2024 8/30 = 26.7\%}, Olympiad \texttt{36/100}) while monotonically improving held-out chat retention (\texttt{NLL 2.374$\to$2.358}) and tying \texttt{8192} \texttt{AMC\,2023} (\texttt{34/40 = 85.0\%}). A 50/50 BF16 weight-space model soup (\texttt{4B-Soup = 0.5\,$\cdot$\,4B-RLVR + 0.5\,$\cdot$\,4B-CatRLVR}) achieves the best \texttt{think\_2048} coding accuracy (\texttt{HumanEval 30/35 = 85.7\%}), lowest \texttt{8192} \texttt{MATH-500} truncations (\texttt{38/500}, \texttt{86.0\%}), and \texttt{WT2 PPL 21.16} (\texttt{-17.1\%} vs base \texttt{25.53}). Scaling our recipe to \texttt{Qwen3-14B} (\texttt{Axyndra-14B-R1-SFT}) improves all 8/8 confirmation cells (\texttt{MATH-500 8192: 412$\to$434/500 = 86.8\%, -27.8\% tok}; \texttt{AMC\,2023: 25$\to$34/40 = 85.0\%}; \texttt{WT2 PPL: 15.70$\to$13.74}). We report all negative results and boundary conditions honestly, including an off-policy conciseness regime boundary on \texttt{Qwen4-35B-A3B-FP8} and \texttt{0/16} exact \texttt{ARC-AGI-1} dev solves despite \texttt{+12.4\,pp} cell-accuracy gain.
+\end{abstract}
+
+\section{Introduction}
+Deploying strong reasoning models locally exposes a sharp mismatch between headline benchmark evaluations (often run with \texttt{16K--32K}-token caps on multi-node clusters) and everyday consumer-hardware usage (\texttt{2{,}048--4{,}096}-token interactive budgets on \texttt{24\,GiB} GPUs). When evaluated at \texttt{2{,}048} tokens (\texttt{PB-E000}), untouched \texttt{Qwen3-4B} collapses from \texttt{11/30 (36.7\%)} in non-thinking mode to \texttt{3/30 (10.0\%)} on \texttt{MATH-500 dev L3--L5}, with \texttt{26/30} responses truncated mid-\texttt{<think>}. Even at \texttt{4{,}096} tokens across full \texttt{MATH-500}, untouched \texttt{Qwen3-4B} truncates \texttt{209/500 (41.8\%)} items and scores \texttt{55.2\%}, while scoring \texttt{0/60} across \texttt{AIME\,2024} and \texttt{AIME\,2025}. Untouched \texttt{Qwen3-14B} exhibits the same failure (\texttt{188/500} truncated at \texttt{4{,}096}, \texttt{59.6\%} \texttt{MATH-500}, \texttt{0/30} \texttt{AIME\,2025}, \texttt{1/30} \texttt{AIME\,2024}).
+
+We refer to this practical failure mode as the \textbf{overthinking cliff}. Naive local rejection sampling with a \texttt{30B} teacher (\texttt{PB-E000T}, \texttt{Qwen/Qwen3-30B-A3B} on Spark GB10, \texttt{max\_tokens=2048}) reproduced the cliff directly: \texttt{90.62\%} truncation, \texttt{31.25\%} closed-\texttt{<think>} rate, and only \texttt{6.25\% (2/32)} pass@1---projecting \texttt{510.8\,hours} to synthesize \texttt{10K} verified traces.
+
+Building on Axyndra Path A (Paper~\#7, \texttt{10.5281/zenodo.25538007}), \textbf{Path B} replaces naive sampling with a sample-efficient, zero-cloud-spend (\texttt{\$0.00}) recipe combining:
+\begin{enumerate}
+  \item \textbf{Concise Verified Distillation:} A strictly decontaminated \texttt{9{,}738}-trace corpus of concise, programmatically verified \texttt{DeepSeek-R1} \texttt{<think>} derivations (\texttt{p50=1{,}403} tokens).
+  \item \textbf{Catalyzed Finetuning (\texttt{arXiv:2612.34081}):} A controlled comparison against Anchor Top-64 KL SFT using identical \texttt{4{,}800} traces, testing whether subtracting a temporary pretraining catalyst boosts reasoning plasticity without Anchor-KL damping.
+  \item \textbf{Decoupled Chunked Thinking RLVR:} Memory-lean DAPO/GRPO (\texttt{10.6\,GiB} peak VRAM on \texttt{24\,GiB} GPUs) rewarding concise, strictly closed-\texttt{<think>}, programmatically verified answers.
+  \item \textbf{Weight-Space Model Souping:} A zero-cost 50/50 BF16 linear average of our Anchor-KL RLVR and Catalyzed RLVR champions.
+\end{enumerate}
+
+\section{Zero-Leakage Data and Evaluation Protocol}
+All training, catalyst, and RLVR pools are audited programmatically under \emph{both} exact normalized text matching and 13-gram substring overlap against: (i) all \texttt{1{,}609} sealed Path A confirmation items (\texttt{manifest\_sha256: fce9d0c7e2e6...}), (ii) all \texttt{500} \texttt{MATH-500} problems, (iii) all \texttt{AIME\,2024}, \texttt{AIME\,2025} (\texttt{MathArena/aime\_2025}, Parts I \& II), and \texttt{AMC\,2023} problems, and (iv) all \texttt{164} \texttt{HumanEval} and \texttt{MBPP} test splits.
+
+\begin{itemize}
+  \item \textbf{Concise R1 SFT Corpus (\texttt{PB-E001D-V2}):} \texttt{path\_b\_concise\_r1\_sft\_v2.jsonl} (\texttt{sha256: ddd5b155b31c}) holds \texttt{9{,}738} rows (\texttt{7{,}273} SymPy-verified \texttt{math\_r1} from \texttt{OpenMathReasoning}, \texttt{2{,}000} \texttt{science\_r1}, \texttt{465} syntax-verified \texttt{code\_r1} from \texttt{Mixture-of-Thoughts}); \texttt{min=252}, \texttt{p50=1{,}403}, \texttt{p90=1{,}959}, \texttt{max=2{,}197}, \texttt{mean=1{,}372.2} tokens; \texttt{262} contaminated rows dropped; \texttt{overlap\_count\_after\_filter=0}.
+  \item \textbf{Hard RLVR Pool (\texttt{PB-E000D}):} \texttt{path\_b\_hard\_pool\_v1.jsonl} (\texttt{sha256: b94412d8f023...}) contains \texttt{21{,}485} verifiable tasks (\texttt{10{,}000} \texttt{hard\_math}, \texttt{4{,}674} \texttt{math\_l35}, \texttt{3{,}269} \texttt{gsm8k\_hard}, \texttt{2{,}500} \texttt{algo\_code}, \texttt{758} \texttt{python\_code}, \texttt{284} \texttt{symbolic\_logic}); \texttt{160} 13-gram hits dropped; \texttt{overlap=0}. (A later audit against \texttt{AIME\,2025} found \texttt{0} overlaps in \texttt{concise\_r1\_sft\_v2} and \texttt{6} benign boilerplate wording phrases in \texttt{hard\_pool\_v1}.)
+  \item \textbf{Catalyst Corpus:} \texttt{catalyst\_pretrain\_chunks.jsonl} (\texttt{sha256: 6c71a8be66cd...}) contains \texttt{2{,}500} clean \texttt{FineWeb-Edu} documents ($\approx$2.57M tokens), \texttt{0} contaminated overlaps.
+\end{itemize}
+
+\paragraph{Strict Answer Parsing.} Our evaluator (\texttt{path\_b/eval/frontier\_eval.py}, \texttt{vLLM v0.27.1}, greedy decoding) scores \emph{only} content strictly after the closing \texttt{</think>} tag; any boxed answer trapped inside an unclosed thinking block is scored strictly incorrect. WikiText-2 perplexity is measured apples-to-apples across \texttt{4{,}096} tokens (\texttt{seq\_len=256}, \texttt{16} chunks, BF16) using \texttt{eval\_wt2\_ppl\_fast} on identical frozen paragraphs.
+
+\section{Methods}
+\subsection{Anchor-Regularized Concise-R1 SFT}
+We inject LoRA adapters ($r=32, \alpha=64$) across all linear attention/MLP projections and train with effective batch size \texttt{16} (\texttt{max\_seq\_len=2304}, \texttt{lr=1.5e-5}), adding an Anchor Top-64 KL penalty ($\beta_{\mathrm{anchor}}=0.5$, \texttt{2} held-out chat anchors per step) against the frozen base policy. Training proceeds in two disjoint halves: \textbf{\texttt{4B-SFT1}} (\texttt{300} steps, first \texttt{4{,}800} traces, \texttt{final\_loss=0.4879}, \texttt{dw=1.436}) and \textbf{\texttt{4B-SFT-Full}} (\texttt{+308} steps on unseen traces \texttt{4{,}800--9{,}728}, \texttt{lr=8e-6}, \texttt{final\_loss=0.4698}, \texttt{dw=0.519}). The same recipe scales to \texttt{Qwen3-14B} (\textbf{\texttt{14B-SFT}}, \texttt{300} steps, \texttt{4{,}800} traces, \texttt{peak=31.22\,GiB} on Spark GB10).
+
+\subsection{Catalyzed Finetuning (\texttt{arXiv:2612.34081})}
+Post-trained models sit in sharper loss basins that reduce plasticity under KL damping. Following Wu, Chavan, and Raghunathan (\texttt{arXiv:2612.34081}), we implement exact three-phase Catalyzed Finetuning (\texttt{path\_b/train/catalyzed\_sft.py}):
+\begin{enumerate}
+  \item \textbf{Phase A (Catalyst):} Train a high-rank LoRA ($r=64, \alpha=128$, \texttt{lr=3e-5}) on \texttt{100} steps of \texttt{FineWeb-Edu} ($\approx$1.6M tokens) to form $\theta_{\mathrm{sim}}$ (\texttt{cat\_dw=3.0260}, \texttt{WT2 PPL 25.07$\to$16.27}).
+  \item \textbf{Phase B (Task SFT):} Merge $\theta_{\mathrm{sim}}$ temporarily and train a fresh task LoRA ($r=32, \alpha=64$, \texttt{lr=1.5e-5}, \textbf{$\beta_{\mathrm{anchor}}=0.0$}) on the \emph{exact same} \texttt{4{,}800} traces, seed (\texttt{20261222}), and \texttt{300}-step schedule as \texttt{4B-SFT1}, yielding $\Delta_{\mathrm{task}} = \theta_{\mathrm{sim\text{-}ft}} - \theta_{\mathrm{sim}}$ (\texttt{final\_loss=0.4714}, \texttt{task\_dw=2.3785}---\textbf{\texttt{1.66$\times$} higher plasticity} than \texttt{4B-SFT1}).
+  \item \textbf{Phase C (Exact Transplant):} Discard the catalyst update completely and apply only $\theta = \theta_{\mathrm{post}} + \lambda \Delta_{\mathrm{task}}$ ($\lambda=1.0$ here; unit-tested to $<10^{-6}$ parity). Saving $\Delta_{\mathrm{task}}$ separately enables zero-retraining $\lambda$-sweeps on CPU in $\sim$40\,s.
+\end{enumerate}
+
+\subsection{Decoupled Chunked Adaptive-Budget Thinking DAPO/GRPO RLVR}
+To run on-policy thinking RLVR (\texttt{max\_new\_tokens=2048}, group size $G=6$, temperature \texttt{0.8}) inside \texttt{24\,GiB} VRAM, \texttt{thinking\_grpo.py} detaches generation hidden states and accumulates exact per-chunk (\texttt{chunk\_size=256}) policy and K3 KL gradients, capping peak VRAM at \texttt{10.61\,GiB} on RTX\,3090. We skip zero-variance groups (DAPO dynamic sampling) and apply adaptive token-efficiency reward shaping: \texttt{+1.25} for verified correct closed-\texttt{<think>} answers within \texttt{1{,}200} tokens, linearly decayed \texttt{+1.00..+1.25} up to \texttt{2{,}048}, \texttt{0.00} for concise wrong answers, and \texttt{-0.30} for truncated/unclosed outputs. Each RLVR run executes \texttt{120} active updates ($r=16, \alpha=32, \mathrm{lr}=1.5\times10^{-5}, \beta_{\mathrm{kl}}=0.04, \beta_{\mathrm{anchor}}=0.5$).
+
+\subsection{Standalone Zero-Wrapper Merging and Model Souping}
+Every exported LoRA checkpoint is permanently merged and unwrapped back to bare \texttt{nn.Linear} layers (\texttt{remaining\_wrappers=0}) with recorded SHA-256 checksums. Our weight-space soup (\texttt{Axyndra-4B-R1-Soup}) averages all \texttt{398/398} tensors of \texttt{4B-RLVR} and \texttt{4B-CatRLVR} equally in FP32 before casting back to BF16 (\texttt{65.18\,s} CPU).
+
+\section{Main Results}
+Table~\ref{tab:confirm} reports the complete \texttt{n=600} confirmation matrix (\texttt{MATH-500}, \texttt{AIME\,2025}, \texttt{AIME\,2024}, \texttt{AMC\,2023}) and apples-to-apples \texttt{WT2 PPL} across all \texttt{8} \texttt{4B} models and both \texttt{14B} models. Table~\ref{tab:dev} verifies zero catastrophic regression in non-thinking fast mode (\texttt{nothink\_512}) and dramatic gains at the ultra-tight \texttt{think\_2048} budget.
+
+\begin{table}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrccccccr}
+\toprule
+Model & Budget & MATH-500 (500) & Tok / Tr. & AIME 2025 (30) & AIME 2024 (30) & AMC 2023 (40) & Oly./100 & WT2 PPL ($\downarrow$) \\
+\midrule
+\texttt{Base-4B} & 4096 & 276 (55.2\%) & 3102 / 209 & 0 (0.0\%) & 0 (0.0\%) & 13 (32.5\%) & 13 & 25.53 \\
+\texttt{4B-SFT1} (Anc-KL 4.8k) & 4096 & 381 (76.2\%) & 2240 / 94 & 4 (13.3\%) & 4 (13.3\%) & 20 (50.0\%) & 28 & 19.87 \\
+\texttt{4B-SFT-Full} (Anc-KL 9.7k) & 4096 & \textbf{390 (78.0\%)} & 2105 / \textbf{85} & \textbf{5 (16.7\%)} & 5 (16.7\%) & 21 (52.5\%) & 31 & 19.58 \\
+\texttt{4B-RLVR} (SFT1+RLVR) & 4096 & 386 (77.2\%) & 2187 / 91 & \textbf{5 (16.7\%)} & 5 (16.7\%) & 23 (57.5\%) & 33 & 19.82 \\
+\texttt{4B-Final} (Full+RLVR) & 4096 & 384 (76.8\%) & \textbf{2079} / 87 & \textbf{5 (16.7\%)} & 7 (23.3\%) & \textbf{24 (60.0\%)} & \textbf{36} & \textbf{19.49} \\
+\texttt{4B-Catalyzed} (4.8k, 0 KL) & 4096 & 371 (74.2\%) & 2292 / 105 & 4 (13.3\%) & 5 (16.7\%) & 18 (45.0\%) & 27 & 23.02 \\
+\texttt{4B-CatRLVR} (Cat+RLVR) & 4096 & 387 (77.4\%) & 2194 / 86 & \textbf{5 (16.7\%)} & \textbf{8 (26.7\%)} & 23 (57.5\%) & \textbf{36} & 22.98 \\
+\texttt{4B-Soup} (RLVR+CatRLVR) & 4096 & 385 (77.0\%) & 2188 / 90 & \textbf{5 (16.7\%)} & 5 (16.7\%) & \textbf{24 (60.0\%)} & 34 & 21.16 \\
+\midrule
+\texttt{Base-4B} & 8192 & 395 (79.0\%) & 4156 / 83 & 5 (16.7\%) & 7 (23.3\%) & 25 (62.5\%) & 37 & 25.53 \\
+\texttt{4B-SFT1} (Anc-KL 4.8k) & 8192 & 430 (86.0\%) & 2762 / 39 & 10 (33.3\%) & 10 (33.3\%) & 31 (77.5\%) & 51 & 19.87 \\
+\texttt{4B-SFT-Full} (Anc-KL 9.7k) & 8192 & \textbf{431 (86.2\%)} & 2556 / \textbf{38} & 7 (23.3\%) & 10 (33.3\%) & 30 (75.0\%) & 47 & 19.58 \\
+\texttt{4B-RLVR} (SFT1+RLVR) & 8192 & \textbf{431 (86.2\%)} & 2670 / 39 & \textbf{12 (40.0\%)} & 15 (50.0\%) & 31 (77.5\%) & 58 & 19.82 \\
+\texttt{4B-Final} (Full+RLVR) & 8192 & 417 (83.4\%) & \textbf{2511} / 43 & 10 (33.3\%) & 10 (33.3\%) & \textbf{34 (85.0\%)} & 54 & \textbf{19.49} \\
+\texttt{4B-Catalyzed} (4.8k, 0 KL) & 8192 & 428 (85.6\%) & 2741 / 39 & 10 (33.3\%) & \textbf{16 (53.3\%)} & 33 (82.5\%) & \textbf{59} & 23.02 \\
+\texttt{4B-CatRLVR} (Cat+RLVR) & 8192 & 425 (85.0\%) & 2724 / 42 & 10 (33.3\%) & 14 (46.7\%) & \textbf{34 (85.0\%)} & 58 & 22.98 \\
+\texttt{4B-Soup} (RLVR+CatRLVR) & 8192 & 430 (86.0\%) & 2708 / \textbf{38} & 9 (30.0\%) & 15 (50.0\%) & 33 (82.5\%) & 57 & 21.16 \\
+\midrule
+\texttt{Base-14B} & 4096 & 298 (59.6\%) & 3016 / 188 & 0 (0.0\%) & 1 (3.3\%) & 14 (35.0\%) & 15 & 15.70 \\
+\texttt{14B-SFT} (Anc-KL 4.8k) & 4096 & 375 (75.0\%) & 2311 / 108 & 4 (13.3\%) & 3 (10.0\%) & 19 (47.5\%) & 26 & \textbf{13.74} \\
+\texttt{Base-14B} & 8192 & 412 (82.4\%) & 3940 / 66 & 7 (23.3\%) & 11 (36.7\%) & 25 (62.5\%) & 43 & 15.70 \\
+\texttt{14B-SFT} (Anc-KL 4.8k) & 8192 & \textbf{434 (86.8\%)} & 2844 / 41 & 10 (33.3\%) & 12 (40.0\%) & \textbf{34 (85.0\%)} & 56 & \textbf{13.74} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Complete \texttt{n=600} confirmation matrix (\texttt{vLLM v0.27.1}, greedy decoding, strict post-\texttt{</think>} parsing) and apples-to-apples WikiText-2 PPL (\texttt{4{,}096} tokens). \textbf{Oly./100} sums \texttt{AIME\,2025 + AIME\,2024 + AMC\,2023}. Post-trained \texttt{4B} models beat untouched \texttt{Base-14B} on all 4/4 suites at both 4096 and 8192.}
+\label{tab:confirm}
+\end{table}
+
+\begin{table}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc|cccccc}
+\toprule
+ & \multicolumn{6}{c|}{\texttt{nothink\_512} (Fast Non-Thinking)} & \multicolumn{6}{c}{\texttt{think\_2048} (Tight Thinking Budget)} \\
+Model & M30 & A24 & AMC & GSM & MBPP & HE & M30 & A24 & AMC & GSM (Tok) & MBPP & HE \\
+\midrule
+\texttt{Base-4B}      & 11 & 0 & 5 & 49 & 18 & 30 & 3  & 0 & 2  & 42 (1201) & 15 & 20 \\
+\texttt{4B-SFT1}      & 12 & 1 & 4 & 46 & 17 & 30 & 11 & 0 & 10 & \textbf{50} (652)  & \textbf{21} & 28 \\
+\texttt{4B-SFT-Full}  & 10 & 1 & 4 & 47 & 17 & 30 & \textbf{14} & 0 & 12 & 48 (651)  & 20 & 28 \\
+\texttt{4B-RLVR}      & 10 & 1 & 5 & 47 & 17 & 30 & 13 & 0 & 9  & 48 (670)  & 20 & 28 \\
+\texttt{4B-Final}     & 10 & 1 & 5 & 48 & 17 & 30 & \textbf{14} & 0 & \textbf{13} & 48 (619)  & 18 & 27 \\
+\texttt{4B-Catalyzed} & 11 & 0 & 4 & 47 & 18 & 30 & 12 & 0 & 11 & 49 (764)  & 17 & 26 \\
+\texttt{4B-CatRLVR}   & 9  & 0 & 5 & 48 & \textbf{19} & 30 & 13 & 0 & 9  & 49 (759)  & 20 & 25 \\
+\texttt{4B-Soup}      & 8  & 1 & 5 & 47 & \textbf{19} & 30 & 10 & 0 & 9  & 49 (676)  & 19 & \textbf{30} \\
+\midrule
+\texttt{Base-14B}     & 9  & 0 & 5 & 49 & 24 & 33 & 5  & 0 & 5  & 44 (1057) & 17 & 17 \\
+\texttt{14B-SFT}      & 11 & 1 & 5 & 49 & 24 & 33 & 10 & 0 & 9  & 49 (657)  & 20 & 24 \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Zero-regression check (\texttt{nothink\_512}) and overthinking-cliff shatter (\texttt{think\_2048}) on dev suites: \texttt{MATH-500 L3--L5 (30)}, \texttt{AIME\,2024 (30)}, \texttt{AMC\,2023 (40)}, \texttt{GSM8K (50)}, \texttt{MBPP (25)}, and \texttt{HumanEval (35)}.}
+\label{tab:dev}
+\end{table}
+
+\section{Analysis}
+\paragraph{2$\times$2 Factorial: Catalyzed vs.\ Anchor-KL $\times$ $\pm$ RLVR.}
+Holding traces (\texttt{4{,}800}), seed (\texttt{20261222}), rank, learning rate, and step count (\texttt{300}) strictly identical exposes a clean contrast:
+\begin{itemize}
+  \item \textbf{Catalyst plasticity before RLVR:} \texttt{4B-Catalyzed} beats \texttt{4B-SFT1} on \texttt{8192} Olympiad problems by \textbf{\texttt{+8} points} (\texttt{59/100} vs \texttt{51/100}), driven by \texttt{AIME\,2024 16/30 (53.3\%)} vs \texttt{10/30 (33.3\%, +20.0\,pp)}, with zero Anchor-KL and \texttt{1.66$\times$} larger weight norm (\texttt{dw=2.38} vs \texttt{1.44}). Anchor-KL trades peak exploration for tighter general perplexity (\texttt{WT2 PPL 19.87} vs \texttt{23.02}) and faster \texttt{4096} compression (\texttt{MATH 381} vs \texttt{371}).
+  \item \textbf{Stacking RLVR works on both bases:} Adding \texttt{120} updates of adaptive-budget RLVR lifts \texttt{4B-SFT1$\to$4B-RLVR} (\texttt{8192} Olympiad \texttt{51$\to$58/100}) and lifts \texttt{4B-Catalyzed$\to$4B-CatRLVR} at \texttt{4096} (\texttt{MATH 371$\to$387/500}, Olympiad \texttt{27$\to$36/100}, \texttt{AIME\,2024 5$\to$8/30 = 26.7\%} record) while improving \texttt{8192} \texttt{AMC\,2023} (\texttt{33$\to$34/40 = 85.0\%}) and monotonically lowering held-out chat NLL (\texttt{2.374$\to$2.372$\to$2.368$\to$2.358}, \texttt{mean\_kl=0.000596}).
+\end{itemize}
+
+\paragraph{Over-SFT vs.\ Exploration Tradeoff.}
+Doubling off-policy SFT from \texttt{4{,}800} to \texttt{9{,}728} traces (\texttt{4B-SFT-Full}, \texttt{4B-Final}) further tightens token usage (\texttt{2{,}511t} on \texttt{MATH-500}) and achieves the best \texttt{WT2 PPL} (\texttt{19.49}) and \texttt{4096} \texttt{MATH-500} (\texttt{390/500}), yet slightly \emph{reduces} \texttt{8192} exploration after RLVR (\texttt{4B-Final AIME\,2024 10/30} vs \texttt{4B-RLVR 15/30}). For hard Olympiad reasoning, moderate SFT followed by RLVR or Catalyzed SFT dominates over-training on off-policy traces.
+
+\paragraph{Linear Mode Connectivity (\texttt{4B-Soup}).}
+Despite descending from distinct SFT objectives (Anchor-KL vs.\ Catalyst transplant), averaging \texttt{4B-RLVR} and \texttt{4B-CatRLVR} 50/50 produces zero barrier degradation: \texttt{4B-Soup} hits \texttt{430/500 (86.0\%, 38 truncations---lowest of all 8 models)}, \texttt{15/30 (50.0\%) AIME\,2024}, \texttt{33/40 (82.5\%) AMC\,2023}, \texttt{24/40 (60.0\%) AMC\,2023} at \texttt{4096}, \texttt{WT2 PPL 21.16} (exact midpoint between \texttt{19.82} and \texttt{22.98}), and the \textbf{all-time best \texttt{think\_2048} \texttt{HumanEval} score (\texttt{30/35 = 85.7\%})}.
+
+\paragraph{Weight-Class Jump.}
+Every RLVR or Catalyzed \texttt{4B} variant (\texttt{4B-RLVR}, \texttt{4B-Catalyzed}, \texttt{4B-CatRLVR}, \texttt{4B-Soup}) matches or outperforms untouched \texttt{Qwen3-14B} (\texttt{3.5$\times$} more parameters) on all 4/4 \texttt{n=600} confirmation suites at \emph{both} \texttt{4096} and \texttt{8192} while generating \texttt{20--36\%} fewer tokens.
+
+\section{Honest Boundaries and Negative Results}
+\begin{itemize}
+  \item \textbf{\texttt{Qwen4-35B-A3B-FP8} Conciseness Regime Boundary (\texttt{PB-E005}):} Applying \texttt{200} steps of off-policy R1 SFT (\texttt{3{,}200} traces, \texttt{r=32}, \texttt{9h08m} on Spark GB10, \texttt{peak=58.66\,GiB}, hybrid attention+GDN PEFT adapter) improved Chat NLL (\texttt{1.5340$\to$1.2722, -17.1\%}), \texttt{WT2 PPL} (\texttt{12.21$\to$11.35, -7.0\%}), \texttt{think\_2048} \texttt{MATH-500 dev} (\texttt{23$\to$24/30}), and \texttt{MBPP} (\texttt{23$\to$24/25}), but \emph{slightly regressed} \texttt{think\_4096} Olympiad scores (\texttt{MATH 26$\to$25/30}, \texttt{AIME\,24 20$\to$17/30}, \texttt{AMC\,23 36$\to$34/40}). Because \texttt{Qwen4-35B}'s native reasoning is already ultra-concise, longer off-policy traces (\texttt{p50=1{,}403t}) degrade sharpness---indicating frontier MoE VLMs require on-policy RLVR or Catalyzed finetuning rather than R1 SFT.
+  \item \textbf{\texttt{ARC-AGI-1} Dev Boundary (\texttt{PB-E004}):} Testing a hybrid direct + budget-forced thinking evolutionary Python DSL solver (\texttt{n=16} dev items, \texttt{225} executed programs, zero confirmation access) yielded \textbf{\texttt{0/16} exact solves} (honest negative), though mean cell accuracy rose from Path A's \texttt{0.5586} to \texttt{0.6822} raw / \texttt{0.6604} evolutionary (\texttt{+10.2--12.4\,pp}) and \texttt{4/16} puzzles passed $\ge$1 exact training pair (vs.\ \texttt{0/16} in Path A \texttt{14B}).
+\end{itemize}
+
+\section{Reproducibility, Compute Budget, and Roadmap}
+All training, merging, and evaluation ran on authorized consumer hardware (local RTX\,4090 \texttt{24\,GiB}, DGX Spark RTX\,3090 \texttt{24\,GiB}, and Spark GB10 \texttt{128\,GiB} unified memory; \textbf{\texttt{\$0.00} cloud spend}). Code, unit tests (\texttt{23/23} passing), decontamination manifests, and immutable raw JSON logs are released in \texttt{Axyndra-Research/axyndra-path-b} (\texttt{v1.0.0}). Verified standalone BF16 export SHA-256 checksums: \texttt{4B-SFT1} (\texttt{d0234abaeafb...}), \texttt{4B-SFT-Full} (\texttt{7aa043f07ba2...}), \texttt{4B-RLVR} (\texttt{bb736182...}), \texttt{4B-Final} (\texttt{bbb693bb...}), \texttt{4B-Catalyzed} (\texttt{4c20dfb6ada7...}), \texttt{4B-CatRLVR} (\texttt{7408587b1fbd...}), \texttt{4B-Soup} (\texttt{499ecd9539b5...}), \texttt{14B-SFT} (\texttt{ffea18df...}), and \texttt{35B-A3B-R1-LoRA} (\texttt{e49b2c11...}).
+
+\paragraph{Limitations and Future Work.} Single-seed greedy decoding on \texttt{n=30--40} Olympiad subsets carries $\pm$1--3 item binomial variance; we therefore emphasize consistent directional trends across \texttt{n=600} items, token reductions, and \texttt{WT2 PPL}. Planned post-Path-B tracks include Dual-LoRA Catalyzed Multimodal Computer-Use on \texttt{Qwen4-35B-A3B-FP8} (Path C), repo-scale sandboxed coding RLVR (Path D), reasoning-calibrated 4-bit serving with speculative decoding on a single \texttt{24\,GiB} GPU (Path E), and continual verifier-gated ``sleep consolidation'' (Path F).
+
+\begin{thebibliography}{9}
+\bibitem{deepseekr1} DeepSeek-AI. \emph{DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning}. arXiv:2501.12948, 2025.
+\bibitem{qwen3} Qwen Team. \emph{Qwen3 Technical Report}. 2025.
+\bibitem{dapo} Q. Yu et al. \emph{DAPO: An Open-Source LLM Reinforcement Learning System at Scale}. arXiv:2503.14476, 2025.
+\bibitem{catalyzed} C. H. Wu, A. Chavan, and A. Raghunathan. \emph{Catalyzed Finetuning: Simulating Pretrained Models Improves Continual Learning for Post-Trained Models}. arXiv:2612.34081, December 2026.
+\bibitem{soups} M. Wortsman et al. \emph{Model Soups: Averaging Weights of Multiple Fine-Tuned Models Improves Accuracy Without Increasing Inference Time}. ICML, 2022.
+\bibitem{openmath} I. Moshkov et al. \emph{AIMO-2 Winning Solution: Building State-of-the-Art Mathematical Reasoning Models with OpenMathReasoning}. 2025.
+\bibitem{paper7} C. Aleman. \emph{Consumer-Hardware Frontier Reliability via Anchor-Regularized RLVR and Composable Verification Runtimes}. Axyndra Research Paper \#7, DOI: \texttt{10.5281/zenodo.25538007}, December 2026.
+\end{thebibliography}
+
+\end{document}

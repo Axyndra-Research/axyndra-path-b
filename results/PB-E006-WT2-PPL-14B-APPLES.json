@@ -1,0 +1,9 @@
+{
+  "seq_len": 256,
+  "n_chunks": 16,
+  "n_tokens": 4096,
+  "results": {
+    "Base-14B": 15.6983,
+    "14B-SFT": 13.7415
+  }
+}
