@@ -188,3 +188,6 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
 | **`HMMT Feb 2025` (30)** | `0/30 (4096t trunc)` | `0/30 (3799t trunc)` | Needs `8192+` tok |
 | **`MBPP+` (378)** | *(harness bug)* `18/378 (4.8%)` | *(harness bug)* `18/378 (4.8%)` | Missing fn-name hint; fixed in `11cef35` |
 | **Chat `mean_kl` vs R1** | `0.2447` | **`0.1440`** | **`-41.2%` LESS drift!** |
+
+- **`PB-R1-CAT-4B-TIER1-4096` (Round-1 `Axyndra-4B-R1-Catalyzed`, fixed `tier1_eval.py`):** **`IFEval 76.2% / 82.3% inst`** (`412/541`, `1060t`), **`MMLU-Pro 1000: 58.8%`** (`588/1000`, `2132t`), **`HumanEval+: 72.0%`** (`118/164`, `1954t`), **`MBPP+: 73.3%`** (`277/378`, `1270t`), **`HMMT Feb 2025: 6.7%`** (`2/30`, `4037t`), `GPQA Diamond: 25.8%` (`51/198`, `3468t` heavy truncation — `R2-CAT λ=1.0` jumped **`+5.5 pp`** to `31.3%`!).
+- **`PB-R2-CAT-L050-4B-QUICK-4090` (`λ=0.50` interim):** `think_2048` **`MATH-500 dev L3-L5 = 13/30 (43.3%, +10.0 pp vs λ=1.0)`**, **`AMC 2023 = 12/40 (30.0% NEW 4B RECORD!)`**, **`GSM8K = 49/50 (98.0%, +24.0 pp recovery vs λ=1.0!)`**. Full Tier 1 eval (`PB-R2-CAT-L050-4B-TIER1-4096`) running on Spark RTX 3090.
