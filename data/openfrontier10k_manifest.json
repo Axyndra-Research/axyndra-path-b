@@ -1,0 +1,67 @@
+{
+  "dataset": "aimar00/OpenFrontier-10K",
+  "config": "default",
+  "split": "train",
+  "seed": 20261224,
+  "raw_n": 10051,
+  "clean_n": 10025,
+  "dropped": {
+    "contam_ngram_13": 26
+  },
+  "eval_suites_registered": {
+    "aime2024.json": 30,
+    "aime2025.json": 30,
+    "amc2023.json": 40,
+    "gsm8k_dev.json": 50,
+    "humaneval_dev.json": 35,
+    "math500_all.json": 500,
+    "math500_dev_l35.json": 30,
+    "mbpp_dev.json": 25,
+    "q14_split_manifest.json": 1740
+  },
+  "overlap_count_after_filter": 0,
+  "train": {
+    "n": 9525,
+    "jsonl": "data\\openfrontier10k_train_clean.jsonl",
+    "sha256": "2dfbbd17c345cf9953cd0e4042f43b2edb509321c5576ecf639584734870d567",
+    "by_domain": {
+      "ai_ml_research": 238,
+      "ai_research": 2659,
+      "calibration_style": 88,
+      "cyber": 505,
+      "engineering_swe": 182,
+      "kernel": 1368,
+      "long_context": 217,
+      "low_refusal_aligned": 298,
+      "ml_math": 1654,
+      "omniscience_cal": 200,
+      "terminal_code": 2116
+    },
+    "by_model": {
+      "anthropic/claude-fable-5-2": 3688,
+      "anthropic/claude-opus-5-5": 3282,
+      "antigravity/gemini-4-neon": 2411,
+      "google-ai-ultra/gemini-4-neon": 144
+    }
+  },
+  "heldout": {
+    "n": 500,
+    "jsonl": "data\\openfrontier10k_heldout_500.jsonl",
+    "sha256": "36f1058152c7c839b4b93ed7fd697fa6701af0252ff729dda8394e6c631f631b",
+    "by_domain": {
+      "ai_ml_research": 12,
+      "ai_research": 140,
+      "calibration_style": 5,
+      "cyber": 27,
+      "engineering_swe": 9,
+      "kernel": 72,
+      "long_context": 11,
+      "low_refusal_aligned": 16,
+      "ml_math": 87,
+      "omniscience_cal": 10,
+      "terminal_code": 111
+    }
+  },
+  "elapsed_sec": 45.87,
+  "created_utc": "2026-12-24T03:50:14Z"
+}

@@ -155,3 +155,19 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
 - `Axyndra-14B-R1-SFT` strictly dominates untouched `Base-14B` on **all 8/8** `n=600` confirmation cells (`4096` + `8192`): `MATH-500 8192` `412→434/500 (86.8%, -27.8% tok)`, `AIME25 7→10/30`, `AIME24 11→12/30`, `AMC23 25→34/40 (85.0%, +22.5 pp, -19.2% tok)`, `Olympiad 43→56/100`, and apples-to-apples `WT2 PPL` `15.6983→13.7415 (-12.5%)`.
 
 *All Path B experiments (`PB-E000` through `PB-E009`) are complete.*
+
+---
+
+## Round-2 Continual Learning Ablation — `aimar00/OpenFrontier-10K` (2026-12-24, Preregistered)
+
+### Data Prep (`openfrontier10k_manifest.json`)
+- **Source:** `aimar00/OpenFrontier-10K` (`default`, `train`, `10,051` verified traces from `claude-fable-5-2`, `claude-opus-5-5`, `gemini-4-neon`).
+- **Decontamination:** Registered all `eval_suites/*.json` + `q14_split_manifest.json` (`1,740` sealed items). Dropped **`26` `13-gram` overlaps**; **`overlap_count_after_filter = 0`**.
+- **Splits (`seed=20261224`, domain-stratified):**
+  - `data/openfrontier10k_train_clean.jsonl`: `n=9,525`, `sha256=2dfbbd17c345cf9953cd0e4042f43b2edb509321c5576ecf639584734870d567`
+  - `data/openfrontier10k_heldout_500.jsonl`: `n=500` (sealed), `sha256=36f1058152c7c839b4b93ed7fd697fa6701af0252ff729dda8394e6c631f631b`
+
+### `PB-R2-CAT-4B` (Local RTX 4090) vs `PB-R2-STD-4B` (Spark RTX 3090)
+- **Hypothesis:** Starting from the already post-trained **`exports/Axyndra-4B-R1-Catalyzed`**, a **second round** of **Catalyzed Finetuning** (`arXiv:2612.34081`, Phase A `100` steps on `FineWeb-Edu` → Phase B `300` steps on `4,800` `OpenFrontier-10K` traces → Phase C exact catalyst subtraction `λ=1.0`) absorbs frontier SWE/GPU-kernel/math/research capabilities with **better retention** of Round-1 `MATH-500`, `AIME 2024`, `WT2 PPL`, and chat NLL than an **exact matched Standard LoRA SFT control** (`PB-R2-STD-4B`, `beta_anchor=0.0`, identical hyperparams/seed/data order).
+- **Matched Hyperparams:** `lora_r=32`, `lora_alpha=64`, `lr=1.5e-5`, `n_samples=4800`, `grad_accum=16` (`300` steps), `max_seq_len=2304`, `beta_anchor=0.0`, `seed=20261224`.
+- **Decision Gate:** Compare held-out `OpenFrontier-10K` NLL, `HumanEval`/`MBPP`, `MATH-500`/`AIME 2024`, `WT2 PPL`, and chat NLL between `Axyndra-4B-R2-Catalyzed`, `Axyndra-4B-R2-Standard`, and Round-1 `Axyndra-4B-R1-Catalyzed`.
