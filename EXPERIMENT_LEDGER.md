@@ -176,3 +176,15 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
 - **`PB-R2-STD-4B` (Spark RTX 3090, `3,241.18s`, `peak=9.58 GiB`):** `final_sft_loss=1.10251`, `ΔW=3.39581`, chat probe NLL `2.38101 → 1.19688` (`mean_kl=0.244694`, `max_kl=0.501132`), SHA-256 `85c9af3cdce07bbdd79c16a68de01a3238444887f1cf3e77dafeca5d17ab26a7`.
 - **`PB-R2-CAT-4B` (Local RTX 4090, `3,884.44s`, `peak=11.70 GiB`):** Phase A `cat_dw=2.99183` (`post_cat_wt2_ppl=16.2197`), Phase B `final_sft_loss=1.08247`, `task_dw=3.37204`, Phase C (`λ=1.0`): chat probe NLL `2.37904 → 1.57960` (**`mean_kl=0.143988`, `-41.2%` LESS drift vs Standard!**; `max_kl=0.410652`, `-18.0%`), `WT2 PPL 22.9174 → 23.4069` (`+0.49`), bit-identical Windows & Spark merge SHA-256 `a4b5705f9f5b09c7380ce9bc9ac71d128c9734eb2e397c943e8bdf7e2fd5aaa4`.
 - **`PB-R2-OF10K-HELDOUT-NLL-4090` (`90,738` unseen tokens, 7/7 domains improved):** `R1-Catalyzed` **`1.71021` (`PPL 5.53`)** → `R2-Catalyzed` **`1.36775` (`PPL 3.93`, `-29.0%` PPL!)** — `ai_research -0.476`, `ml_math -0.382`, `kernel -0.331`, `omniscience_cal -0.279`, `terminal_code -0.265`, `low_refusal_aligned -0.147`, `calibration_style -0.134`.
+- **`PB-R2-CAT-4B-QUICK-4090`:** New all-time `4B` `think_2048` `HumanEval-35` record **`32/35 (91.4%)`**; `nothink_512` `AMC 2023` **`9/40 (22.5%)`**; honest regression on `think_2048` `GSM8K` (`37/50, trunc=11`).
+
+#### Tier 1 Head-to-Head Scorecard (`4096` tok, `thinking=ON`, Exact Matched `R2-CAT` vs `R2-STD`)
+| Benchmark | `PB-R2-STD-4B` (Standard SFT) | **`PB-R2-CAT-4B` (Catalyzed SFT)** | Delta |
+|---|---:|---:|---:|
+| **`HumanEval+` (164)** | `61/164 (37.2%, 1733t)` | **`105/164 (64.0%, 1086t)`** | **`+26.8 pp` (`-37.4%` tok!)** |
+| **`GPQA Diamond` (198)** | `58/198 (29.3%, 1042t)` | **`62/198 (31.3%, 1501t)`** | **`+2.0 pp`** |
+| **`MMLU-Pro 1000`** | `487/1000 (48.7%, 556t)` | **`496/1000 (49.6%, 900t)`** | **`+0.9 pp`** |
+| **`IFEval` (541)** | **`390/541 (72.1% / 79.4% inst)`** | `380/541 (70.2% / 78.7% inst)` | `-1.9 pp / -0.7 pp` |
+| **`HMMT Feb 2025` (30)** | `0/30 (4096t trunc)` | `0/30 (3799t trunc)` | Needs `8192+` tok |
+| **`MBPP+` (378)** | *(harness bug)* `18/378 (4.8%)` | *(harness bug)* `18/378 (4.8%)` | Missing fn-name hint; fixed in `11cef35` |
+| **Chat `mean_kl` vs R1** | `0.2447` | **`0.1440`** | **`-41.2%` LESS drift!** |
