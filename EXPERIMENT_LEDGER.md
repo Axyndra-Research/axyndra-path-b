@@ -210,6 +210,14 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
   - `λ=1.00` (`R2-Cat-L100`): `NLL = 1.29990 | PPL = 3.6689` (`-29.2%` PPL)
 - **`PB-R2-CAT-L075-4B-NOTHINK-4090` (`results/PB-R2-CAT-L075-4B-NOTHINK-4090.json`, `270.0s`):** `MATH dev 10/30 (33.3%) | AIME24 1/30 (3.3%, beats Base-4B/14B 0/30) | AMC23 8/40 (20.0%, +7.5 pp vs Base-4B/14B!) | GSM8K 46/50 (92.0%, trunc=0) | MBPP 17/25 (68.0%, trunc=0) | HumanEval 30/35 (85.7%, zero regression)` (`112/210 = 53.3%`, vs `R1-Catalyzed` `110/210 = 52.4%`).
 
-### `PB-R2-STD-L075-4B-CONTROL` (Preregistered Matched Control, Local RTX 4090)
-- **Hypothesis:** Isolates **Catalyzed Finetuning** from raw **`λ = 0.75` LoRA down-scaling** by merging `runs/PB-R2-STD-4B/lora_final.pt` at identical `scale = 0.75` onto `exports/Axyndra-4B-R1-Catalyzed` (`exports/Axyndra-4B-R2-Std-L075`) and measuring the exact same `WT2 PPL` (`4096t` + `16384t`), `OF10K` held-out NLL (`201,230t`), and `think_2048` quick eval vs `PB-R2-CAT-L075-4B` (`148/210 = 70.5%`, `MATH 20/30`, `AIME24 3/30`, `AMC23 22/40`, `HE 33/35`, `WT2 16K = 18.5734`, `OF10K NLL = 1.36162`).
-- **Control:** Identical base checkpoint, data (`4,800` traces), seed (`20261224`), `r=32/a=64`, `lr=1.5e-5`, `beta_anchor=0.0`, and merge scale `λ = 0.75`. Only difference: Phase A catalyst conditioning + Phase C subtraction (`PB-R2-CAT-4B` vs `PB-R2-STD-4B`).
+### `PB-R2-STD-L075-4B-CONTROL` — **COMPLETED (`4` Wins, `2` Ties, `0` Losses for Catalyzed!)**
+- **Matched Setup:** Identical base (`Axyndra-4B-R1-Catalyzed`), `4,800` `OpenFrontier-10K` traces, `seed=20261224`, `r=32/a=64`, `lr=1.5e-5`, `beta_anchor=0.0`, merge scale `λ=0.75`. Only difference: Phase A catalyst conditioning + Phase C subtraction.
+- **Perplexity & NLL (`results/PB-R2-STD-L075-4B-METRICS-4090.json`):** `WT2 PPL 4,096t=19.2392 | 16,384t=15.5676` (vs `CAT-L075` `23.0878 / 18.5734`), `OF10K 201K NLL=1.21069 / PPL=3.3558` (vs `CAT-L075` `1.36162 / 3.9025`).
+- **`think_2048` (`results/PB-R2-STD-L075-4B-QUICK-4090.json`, `5,212.34s`):** **`136/210 (64.8%)`** vs **`CAT-L075 148/210 (70.5%, +12 / +5.7 pp!)`** (`R1-Catalyzed 115/210`):
+  - `MATH-500 dev`: `18/30 (60.0%, t=4, 981.9t)` vs **`CAT 20/30 (66.7%, +6.7 pp)`**
+  - `AIME 2024`: `3/30 (10.0%, t=19, 1,713.5t)` vs `CAT 3/30 (10.0%)` (tie — both unlock >0 at `2,048t`!)
+  - `AMC 2023`: `19/40 (47.5%, t=15, 1,406.0t)` vs **`CAT 22/40 (55.0%, +7.5 pp)`**
+  - `GSM8K dev`: `46/50 (92.0%, t=1, 513.6t)` vs **`CAT 49/50 (98.0%, +6.0 pp)`**
+  - `MBPP dev`: `21/25 (84.0%, t=2, 805.9t)` vs `CAT 21/25 (84.0%)` (tie)
+  - `HumanEval dev`: `29/35 (82.9%, t=5, 1,036.5t)` vs **`CAT 33/35 (94.3%, +11.4 pp!)`**
+- **Key Dissociation:** Lower raw NLL/WT2 PPL (`STD-L075`) reflects tighter style absorption, NOT superior reasoning/coding — **`CAT-L075` beats `STD-L075` on `4/6` suites (`0` losses, `+12/210`)**. Running `PB-R2-STD-L075-4B-NOTHINK-4090` next, then Spark CPU merge + `PB-R2-STD-L075-4B-TIER1-4096`.

@@ -1,0 +1,19 @@
+{
+  "run_id": "PB-R2-STD-L075-4B-METRICS-4090",
+  "wt2_ppl_4096": 19.2392,
+  "wt2_ppl_16384": 15.5676,
+  "of10k_heldout_nll": 1.21069,
+  "of10k_heldout_ppl": 3.3558,
+  "of10k_n_tokens": 201230,
+  "of10k_by_domain": {
+    "ai_research": 1.0765,
+    "calibration_style": 0.964,
+    "cyber": 1.1999,
+    "engineering_swe": 0.9485,
+    "kernel": 1.5114,
+    "low_refusal_aligned": 1.9709,
+    "ml_math": 1.0178,
+    "omniscience_cal": 1.4163,
+    "terminal_code": 1.3962
+  }
+}
