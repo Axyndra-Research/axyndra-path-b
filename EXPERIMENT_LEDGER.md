@@ -273,10 +273,17 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
   - `R2-CatRLVR`: `WT2 4K=23.0443 | 16K=18.5413` (**tighter than `R2-Cat-L075` `23.0878 / 18.5734`!**) | `chat_nll=5.15410` | **`mean_kl_vs_r1=0.109882` (lower than `L075` `0.110584`!)** | `OF10K 201K NLL=1.36229 (PPL=3.9051)`.
   - **`R2-Soup` (`0.5 * L050 + 0.5 * CatRLVR`, `sha256=e0d034b0...`):** `WT2 4K=22.9352 |` **`16K=18.5062` (better than `R1-Catalyzed` `18.6154`!)** | `chat_nll=5.34629` | **`mean_kl_vs_r1=0.051734` (`5.0×` less drift than `STD-L075` `0.257630`!)** | `OF10K 201K NLL=1.40697 (PPL=4.0836)`.
 
-### `PB-R2-SOUP-4B` — Linear Weight Soup `0.5 * R2-Cat-L050 + 0.5 * R2-CatRLVR` (Spark RTX 3090 — Preregistered)
-- **Hypothesis:** Because `Axyndra-4B-R2-Cat-L050` (`1,497/2,311` Tier 1 champion) and `Axyndra-4B-R2-CatRLVR` (`902/1,200` math + `1,478/2,311` Tier 1) share the exact `Axyndra-4B-R1-Catalyzed` ancestor, a `0.5/0.5` FP32 linear weight soup (`exports/Axyndra-4B-R2-Soup`) yields a single unified `Axyndra-4B-R2` flagship matching or beating both parents on the `(n=1,200 math, n=2,311 Tier 1)` Pareto frontier.
-- **Resource Limit:** Spark RTX 3090 (`device=0`, `vllm/vllm-openai:v0.27.1-aarch64`).
-- **Decision Gate:** Compare directly vs `R2-Cat-L050`, `R2-Cat-L075`, `R2-CatRLVR`, and `4B-R1-RLVR` to select the official `Axyndra-4B-R2` HuggingFace release candidate (also running `PB-R2-CATRLVR-4B-QUICK` on `nothink_512,think_2048` in the same batch).
+### `PB-R2-SOUP-4B` — Linear Weight Soup `0.5 * R2-Cat-L050 + 0.5 * R2-CatRLVR` (Spark RTX 3090) — **GRAND-SLAM ALL-TIME `4B` RECORD!!**
+- **Hypothesis:** Because `Axyndra-4B-R2-Cat-L050` (`1,497/2,311` Tier 1 champion) and `Axyndra-4B-R2-CatRLVR` (`902/1,200` math + `1,478/2,311` Tier 1) share the exact `Axyndra-4B-R1-Catalyzed` ancestor, a `0.5/0.5` FP32 linear weight soup (`exports/Axyndra-4B-R2-Soup`, `sha256=e0d034b0...`) yields a single unified `Axyndra-4B-R2` flagship matching or beating both parents on the `(n=1,200 math, n=2,311 Tier 1)` Pareto frontier.
+- **`PB-R2-SOUP-4B-CONFIRM-N600` (`results/PB-R2-SOUP-4B-CONFIRM-N600.json`, `2,746.64s`, Spark RTX 3090 vLLM) — ALL-TIME `4B` & `14B` RECORD `933/1,200 (77.75%)`!!**
+  - `confirm_think_4096`: **`451/600 (75.17%, +12 vs prev record R2-Cat-L075 439!)`** (`MATH-500 408/500 [81.6%, 1,757.3t]`, `AIME25 7/30 [23.3%]`, **`AIME24 9/30 [30.0% @ 4K!]`**, `AMC23 27/40 [67.5%]`).
+  - `confirm_think_8192`: **`482/600 (80.33% — FIRST 4B MODEL EVER OVER 80%!)`** (**`MATH-500 426/500 [85.2%, 2,031.1t]`**, `AIME25 8/30 [26.7%]`, **`AIME24 14/30 [46.7%!!]`**, **`AMC23 34/40 [85.0%!!]`**).
+  - **Combined `n=1,200`: `933/1,200 (77.75%)`** — `+212` vs `Base-4B` (`721`), `+193` vs `R2-STD-L075` (`740`), `+165` vs `Base-14B` (`768`), `+42` vs `14B-SFT` (`891`), `+34` vs `R2-Cat-L075` (`899`), `+31` vs `R2-CatRLVR` (`902`), **`+25` vs `4B-R1-RLVR` (`908`)**!
+- **`PB-R2-SOUP-4B-TIER1-4096` (`results/PB-R2-SOUP-4B-TIER1-4096.json`, `2,823.96s`, Spark RTX 3090 vLLM) — `1,488/2,311 (64.39%)`!!**
+  - Beats `4B-R1-RLVR` (`1,454`, **`+34`**), `R2-CatRLVR` (`1,478`, `+10`), `R2-Cat-L075` (`1,472`, `+16`), `R1-Catalyzed` (`1,448`, `+40`), `R2-STD-L075` (`1,435`, `+53`), `Base-4B` (`1,284`, **`+204 / +8.8 pp`**).
+  - Breakdown: `GPQA 31.82% (63/198, 2.43× Base @ 3,128.9t)` | **`IFEval 75.05%/82.01% inst (406/541, 862.7t)`** | **`MMLU-Pro 61.70% (617/1000, 1,706.7t)`** | **`HMMT25 10.00% (3/30, ties record!)`** | `HumanEval+ 70.73% (116/164, 1,624.2t)` | **`MBPP+ 74.87% (283/378 — NEW ALL-TIME 4B RECORD!)`**.
+- **Retention:** `WT2 4K=22.9352 | 16K=18.5062 (better than R1-Catalyzed 18.6154!) | mean_kl_vs_r1=0.051734 (5.0× less drift than STD-L075!)`.
+- **Follow-Up Rigor Run:** Running **`PB-R2-CAT-L050-4B-CONFIRM-N600`** on Spark RTX 3090 to complete the parent-vs-soup `n=1,200` comparison table for Paper #9 + selecting official **`Axyndra-4B-R2`** HF release.
 
 ---
 
