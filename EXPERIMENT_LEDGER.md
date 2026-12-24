@@ -233,3 +233,11 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
 - **Hypothesis:** Stacking `120` updates of Adaptive-Budget Thinking DAPO/GRPO RLVR (`max_new_tokens=2560`, `sweet_spot_tokens=1600`, `beta_kl=0.04`, `beta_anchor=0.5`, `r=16/alpha=32`, `lr=1.5e-5`, `seed=20261224`) directly onto **`exports/Axyndra-4B-R2-Cat-L075`** recovers `8,192t` Olympiad / `MATH-500` headroom (currently ultra-short at `1,646t`) while preserving `L075`'s all-time `4,096t` record (`439/600 = 73.2%`), `think_2048` record (`148/210 = 70.5%`), and Tier 1 coding/MMLU-Pro gains (`HumanEval+ 73.8%`, `MMLU-Pro 61.8%`).
 - **Control & Resource Limit:** Direct comparison vs `R2-Cat-L075` (`899/1,200`), `R1-CatRLVR` (`906/1,200`), `4B-RLVR` (`908/1,200`), and `14B-SFT` (`891/1,200`). Local RTX 4090 (`index 1`, `24 GB`), KL early-stop guard `mean_kl > 0.05`.
 - **Decision Gate:** Target `> 910/1,200` on `n=600` confirmation (`4096 + 8192`) while retaining `>= 425/600` at `4,096t` and `HumanEval+ >= 71%`.
+
+### `PB-R2-UNIFIED-RETENTION-4090` (Apples-to-Apples KL & WT2 PPL Table, `60.06s`)
+- **Raw JSON:** `results/PB-R2-UNIFIED-RETENTION-4090.json` (8-probe chat KL vs `R1-Catalyzed` + `WT2 PPL 4K/16K`):
+  - `R1-Catalyzed` (`λ=0.00`): `WT2 4K=22.9174 | 16K=18.6154 | chat_nll=6.27245 | mean_kl=0.000000`
+  - `R2-CAT-L050` (`λ=0.50`): `WT2 4K=22.9022 | 16K=18.4894 | chat_nll=5.64682 |` **`mean_kl=0.022583`** (`11.4×` less drift than `STD-L075`!)
+  - **`R2-CAT-L075` (`λ=0.75`):** `WT2 4K=23.0878 | 16K=18.5734 | chat_nll=5.17398 |` **`mean_kl=0.110584`** (**`-57.1%` LESS KL drift vs `STD-L075`!**)
+  - `R2-CAT-L100` (`λ=1.00`): `WT2 4K=23.4069 | 16K=18.7858 | chat_nll=4.97266 | mean_kl=0.392415`
+  - `R2-STD-L075` (`λ=0.75`): `WT2 4K=19.2392 | 16K=15.5676 | chat_nll=4.14326 |` **`mean_kl=0.257630`** (`max_kl=0.393170`)
