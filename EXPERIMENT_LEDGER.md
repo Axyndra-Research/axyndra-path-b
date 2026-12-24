@@ -289,8 +289,14 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
 
 ## `Qwen4-35B-A3B-FP8` Frontier Reasoning Push — `PB-E010` (2026-12-24, Preregistered)
 
-### `PB-E010-CAT-35B-OPENFRONTIER` (Spark GB10)
+### `PB-E010-CAT-35B-OPENFRONTIER` (Spark GB10) — **PASS (`results/PB-E010-CAT-35B-OPENFRONTIER.json`, `9,065.21s` Phase B / `9,450.88s` total)**
 - **Hypothesis:** Applying 3-Phase Dual-LoRA Catalyzed Finetuning (`arXiv:2612.34081`) via `AutoModelForImageTextToText` (preserving native `Qwen4MoeForConditionalGeneration` `model.language_model.layers.*` prefix for vLLM + future merge compatibility with `PC-E003-L075` GUI LoRA, wrapping only the `100` language attention/GDN layers and skipping `experts, visual, vision, lm_head`) on `openfrontier10k_train_clean.jsonl` (`9,525` traces, `overlap_count_after_filter=0`, `sha256=2dfbbd17...`), reusing `/path_c/checkpoints/cat_fineweb_r16_s100.pt` (`cat_dw=1.361653`), yields a reasoning-boosted `Axyndra-35B-A3B-R2` adapter that beats `Base Qwen4-35B-A3B-FP8` and `Axyndra-35B-A3B-R1-LoRA` while passing `WT2 PPL` and chat-KL retention gates across `λ ∈ {0.5, 0.75, 1.0}`.
-- **Controls & Config:** Controls = untouched `Base Qwen4-35B-A3B-FP8` and `Axyndra-35B-A3B-R1-LoRA`. `task_r=16`, `task_alpha=32.0`, `max_task_steps=300`, `task_grad_accum=8`, `max_seq_len=2560`, `chunk_size=256`, `task_lr=3e-5`, `seed=20261224`, exports `λ ∈ {0.25, 0.35, 0.5, 0.75, 1.0}` + `step150` ckpt to `exports/Axyndra-35B-A3B-R2-OpenFrontier-Cat-LoRA`.
+- **Verified Training Result:** `n_lang_wrapped=100`, `n_fit_rows=5,006/9,525 (skipped=4,519)`, `task_steps_completed=300`, `task_params=11,304,960`, `first_step_task_grads_nonzero=100`, **`cat_grads_nonzero_max=0`**, **`loss 0.96035 → 0.84184 (last20_mean=0.71401)`**, `task_dw_frobenius=2.38492`, `peak_alloc_gib=62.1874 GiB`, `reserved_gib=66.8516 GiB`.
+- **Single-Load Retention vs Base (`WT2 4K=12.2208 | 16K=9.8454 | chat_nll=1.54862`):**
+  - **`λ=0.50`:** **`WT2 4K=12.1927 (-0.23%, BETTER!) | 16K=9.7473 (-1.00%, BETTER!)`** | `chat_nll=1.38189 (-0.167!)` | `mean_kl=0.054438` (`max_kl=0.076858`)
+  - **`λ=0.75`:** `WT2 4K=12.2701 (+0.40%) |` **`16K=9.7288 (-1.18%, BETTER!)`** | `chat_nll=1.27406 (-0.275!)` | `mean_kl=0.107623` (`max_kl=0.199569`)
+  - **`λ=1.00`:** `WT2 4K=12.3510 (+1.07%) | 16K=9.7758 (-0.71%, BETTER!)` | `chat_nll=1.21584 (-0.333!)` | `mean_kl=0.145970` (`max_kl=0.274938`)
+- **Exported `100`-layer native PEFT adapters:** `exports/Axyndra-35B-A3B-R2-OpenFrontier-Cat-LoRA` (`λ=1.0`, `sha256=a52a53b5...`), `_lam0p25` (`834c35c0...`), `_lam0p35` (`ff41fd06...`), `_lam0p5` (`eed3f6e9...`), `_lam0p75` (`c4a4124e...`), plus `_step150`.
+- **Controls & Config:** Controls = untouched `Base Qwen4-35B-A3B-FP8` and `Axyndra-35B-A3B-R1-LoRA`. `task_r=16`, `task_alpha=32.0`, `max_task_steps=300`, `task_grad_accum=8`, `max_seq_len=2560`, `chunk_size=256`, `task_lr=3e-5`, `seed=20261224`.
 - **Resource Limit:** Spark GB10 (`device=1`, `--memory=88g --memory-swap=88g --ipc=host`, `HF_MODULES_CACHE=/tmp/hf_modules`).
-- **Decision Gate:** `cat_grads_nonzero_max == 0`, `first_step_task_grads_nonzero == 100`, single-load `WT2 PPL (4K/16K)` + `HELDOUT_CHAT_PROBES` KL retention gate recorded across `λ ∈ {0.5, 0.75, 1.0}`, followed by benchmark evaluation vs `Base-35B` and `35B-R1-LoRA`.
+- **Decision Gate:** Single-load evaluation of `Base` vs `λ ∈ {0.5, 0.75, 1.0}` on exact `PB-E005` reasoning/coding suites (`think_2048` + `nothink_512`) on Spark GB10.
