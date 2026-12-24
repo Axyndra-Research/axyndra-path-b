@@ -220,4 +220,5 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
   - `GSM8K dev`: `46/50 (92.0%, t=1, 513.6t)` vs **`CAT 49/50 (98.0%, +6.0 pp)`**
   - `MBPP dev`: `21/25 (84.0%, t=2, 805.9t)` vs `CAT 21/25 (84.0%)` (tie)
   - `HumanEval dev`: `29/35 (82.9%, t=5, 1,036.5t)` vs **`CAT 33/35 (94.3%, +11.4 pp!)`**
-- **Key Dissociation:** Lower raw NLL/WT2 PPL (`STD-L075`) reflects tighter style absorption, NOT superior reasoning/coding — **`CAT-L075` beats `STD-L075` on `4/6` suites (`0` losses, `+12/210`)**. Running `PB-R2-STD-L075-4B-NOTHINK-4090` next, then Spark CPU merge + `PB-R2-STD-L075-4B-TIER1-4096`.
+- **Key Dissociation:** Lower raw NLL/WT2 PPL (`STD-L075`) reflects tighter style absorption, NOT superior reasoning/coding — **`CAT-L075` beats `STD-L075` on `4/6` suites (`0` losses, `+12/210`)**.
+- **`nothink_512` (`results/PB-R2-STD-L075-4B-NOTHINK-4090.json`, `241.41s`):** **`108/210 (51.4%)`** vs **`CAT-L075 112/210 (53.3%, +4!)`**: `MATH 11/30 | AIME24 1/30 | AMC23 6/40 (-5 pp vs CAT 8/40) | GSM8K 47/50 | MBPP 13/25 (52.0%, -16.0 pp forgetting vs CAT 17/25 & R1 18/25!) | HE 30/35`. **Combined `think_2048 + nothink_512`:** **`CAT-L075 260/420 (61.9%)` vs `STD-L075 244/420 (58.1%, +16 / +3.8 pp)`**.
