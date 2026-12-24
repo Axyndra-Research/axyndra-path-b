@@ -358,9 +358,11 @@ def main() -> int:
             elif s == "hmmt_feb_2025":
                 p = f"{row['problem']}\n\nPut your final answer in \\boxed{{}}."
             elif s == "humaneval_plus":
-                p = f"Complete the following Python function. Return only valid Python code inside a ```python``` block.\n\n```python\n{row['prompt']}\n```"
+                p = f"Complete the following Python function. Return the complete function including all imports and signature inside a ```python``` block.\n\n```python\n{row['prompt']}\n```"
             elif s == "mbpp_plus":
-                p = f"{row['prompt']}\n\nReturn only valid Python code inside a ```python``` block."
+                example_assert = (row.get("test_list") or [""])[0]
+                hint = f"\nYour function must pass this test (use the exact function name):\n{example_assert}\n" if example_assert else ""
+                p = f"{row['prompt']}\n{hint}\nReturn only valid Python code inside a ```python``` block."
             elif s == "livecodebench_lite":
                 p = f"{row['question_content']}\n\nWrite a complete Python 3 solution inside a ```python``` block."
             else:
