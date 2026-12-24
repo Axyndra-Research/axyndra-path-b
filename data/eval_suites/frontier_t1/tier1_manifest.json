@@ -1,0 +1,75 @@
+{
+  "created_utc": "2026-12-24T04:07:17Z",
+  "seed": 20261224,
+  "gpqa_diamond": {
+    "file": "data\\eval_suites\\frontier_t1\\gpqa_diamond.json",
+    "n": 198,
+    "sha256": "9aa05f4a30bada4efcd8d5585136fdc15904db67d4116106b57159466682af05"
+  },
+  "ifeval": {
+    "file": "data\\eval_suites\\frontier_t1\\ifeval.json",
+    "n": 541,
+    "sha256": "e162834e8aab0faf04066dadee7e623525b71e3516c37e86fd0185051a9002cb"
+  },
+  "mmlu_pro": {
+    "full": {
+      "file": "data\\eval_suites\\frontier_t1\\mmlu_pro_full.json",
+      "n": 12032,
+      "sha256": "c67a18a537c2055677e5f3435f33ae1a7b648d640789e1f6191737f7df8eafbd"
+    },
+    "stratified_1000": {
+      "file": "data\\eval_suites\\frontier_t1\\mmlu_pro_1000.json",
+      "n": 1000,
+      "sha256": "a758738eae6137e191dbd8395357b0c369a01ae4c00cb8ec4f029cfaa5f0a2e9"
+    },
+    "categories": {
+      "biology": 60,
+      "business": 66,
+      "chemistry": 94,
+      "computer science": 34,
+      "economics": 70,
+      "engineering": 81,
+      "health": 68,
+      "history": 32,
+      "law": 91,
+      "math": 112,
+      "other": 77,
+      "philosophy": 41,
+      "physics": 108,
+      "psychology": 66
+    }
+  },
+  "hmmt_feb_2025": {
+    "file": "data\\eval_suites\\frontier_t1\\hmmt_feb_2025.json",
+    "n": 30,
+    "sha256": "61e17abf420d89c3dfd897ea292c634d5c50e396c9454c8ce24c1ca2c668ec2c"
+  },
+  "humaneval_plus": {
+    "file": "data\\eval_suites\\frontier_t1\\humaneval_plus.json",
+    "n": 164,
+    "sha256": "f44464d256000a94b7a2bd4aa152cce7df1b96982511c7959b35879bcc8104e6"
+  },
+  "mbpp_plus": {
+    "file": "data\\eval_suites\\frontier_t1\\mbpp_plus.json",
+    "n": 378,
+    "sha256": "ab9b764ea633db3c68b3d1afc929cca43826dedce62eaf8d9e483130c02b580e"
+  },
+  "livecodebench_lite": {
+    "file": "data\\eval_suites\\frontier_t1\\livecodebench_lite.json",
+    "n": 1055,
+    "sha256": "1d0600bb7893afa268d09b161a03d628c600564d4661ec23cde288233c1de852",
+    "files_loaded": {
+      "test.jsonl": 400,
+      "test2.jsonl": 111,
+      "test3.jsonl": 101,
+      "test4.jsonl": 101,
+      "test5.jsonl": 167,
+      "test6.jsonl": 175
+    },
+    "by_difficulty": {
+      "easy": 322,
+      "hard": 350,
+      "medium": 383
+    }
+  }
+}

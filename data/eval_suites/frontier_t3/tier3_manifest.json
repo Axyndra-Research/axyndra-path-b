@@ -1,0 +1,29 @@
+{
+  "created_utc": "2026-12-24T04:07:22Z",
+  "seed": 20261224,
+  "simpleqa_full": {
+    "file": "data\\eval_suites\\frontier_t3\\simpleqa.json",
+    "n": 4326,
+    "sha256": "899a7ac422ede1fdd3cc13f1ff5e8d95f7d7d5b50a4e6fc2915425b8f040a0ce"
+  },
+  "simpleqa_500": {
+    "file": "data\\eval_suites\\frontier_t3\\simpleqa_500.json",
+    "n": 500,
+    "sha256": "6cf39d3ff652dd9426bcef9f2054316588891c7736f436d7974554366f60823f"
+  },
+  "arena_hard_v01": {
+    "file": "data\\eval_suites\\frontier_t3\\arena_hard_v01.json",
+    "n": 500,
+    "sha256": "76de180dfc3f6010aa0c6f5be7ccf5a7b2f63d8368716ce63a2a8ce3d3bc2b12"
+  },
+  "mt_bench": {
+    "file": "data\\eval_suites\\frontier_t3\\mt_bench.json",
+    "n": 80,
+    "sha256": "8b107313a1cec2bde1b7f30d36d2b0c1d167ffff197c14228ace76834ced2c79"
+  },
+  "hle": {
+    "status": "needs_1click_hf_accept",
+    "url": "https://huggingface.co/datasets/cais/hle",
+    "error_type": "GatedRepoError"
+  }
+}
