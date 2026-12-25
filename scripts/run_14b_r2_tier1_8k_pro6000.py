@@ -469,7 +469,7 @@ def main() -> int:
     for lv in lam_list:
         ltag = f"l{int(round(lv * 100)):03d}"
         mkey = f"axyndra_14b_r2_{ltag}"
-        out_dir = DRIVE_ROOT / f"Axyndra-14B-R2-LoRA-L{int(round(lv * 100)):03d}"
+        out_dir = VAULT_DIR / f"Axyndra-14B-R2-LoRA-L{int(round(lv * 100)):03d}"
         emeta = export_l050_peft(src_adapter, out_dir, lam=lv)
         lora_exports[lv] = (mkey, out_dir, emeta)
 
