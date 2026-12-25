@@ -33,10 +33,10 @@ BASE_MODEL = "Qwen/Qwen3-14B"
 OUT_ROOT = Path("/content/axyndra_14b_r2")
 L050_ADAPTER = OUT_ROOT / "adapters" / "lam_0p50"
 L050_MERGED = Path("/tmp/axyndra_14b_l050_base")
-RLVR_OUT = OUT_ROOT / "rlvr_out"
+RLVR_OUT = OUT_ROOT / "rlvr_out_v2"
 CATRLVR_MERGED = Path("/tmp/axyndra_14b_catrlvr_merged")
 SOUP_MERGED = Path("/tmp/axyndra_14b_soup")
-POOL_PATH = OUT_ROOT / "rlvr_pool.jsonl"
+POOL_PATH = OUT_ROOT / "rlvr_pool_v2_sweetspot.jsonl"
 STATUS_PATH = Path("/content/rlvr_status.txt")
 
 _WS = re.compile(r"\s+")
@@ -167,8 +167,8 @@ def step_b_build_pool(seed: int = 20261224) -> None:
 
     rows: list[dict[str, Any]] = []
 
-    # 1. hard_math (n=1,200 from AI-MO/NuminaMath-CoT streaming)
-    allowed_src = {"olympiads", "amc_aime", "math", "orca_math"}
+    # 1. hard_math (n=1,200 sweet-spot from AI-MO/NuminaMath-CoT streaming; drop olympiads & >2400-char solutions)
+    allowed_src = {"math", "amc_aime", "orca_math"}
     math_rows: list[dict[str, Any]] = []
     ds_m = load_dataset("AI-MO/NuminaMath-CoT", split="train", streaming=True)
     scanned = 0
@@ -181,7 +181,7 @@ def step_b_build_pool(seed: int = 20261224) -> None:
         prob = str(ex.get("problem") or "").strip()
         sol = str(ex.get("solution") or "").strip()
         gold = extract_boxed(sol)
-        if not prob or not gold or len(gold) > 24 or len(prob) > 1600:
+        if not prob or not gold or len(gold) > 24 or len(prob) > 1600 or len(sol) > 2400:
             continue
         if decon.is_contaminated(prob):
             continue
@@ -197,7 +197,7 @@ def step_b_build_pool(seed: int = 20261224) -> None:
     rng.shuffle(math_rows)
     rows.extend(math_rows)
 
-    # 2. python_code (n=300 from google-research-datasets/mbpp full train)
+    # 2. python_code (all decontaminated train rows up to 374 from google-research-datasets/mbpp full train)
     code_rows: list[dict[str, Any]] = []
     ds_c = load_dataset("google-research-datasets/mbpp", "full", split="train")
     for ex in ds_c:
@@ -213,32 +213,9 @@ def step_b_build_pool(seed: int = 20261224) -> None:
             "extra": {"test_list": tests, "setup_code": str(ex.get("test_setup_code") or "")},
         })
     rng.shuffle(code_rows)
-    rows.extend(code_rows[:300])
+    rows.extend(code_rows[:374])
 
-    # 3. gsm8k_hard (n=300 longest from openai/gsm8k main train)
-    gsm_candidates: list[dict[str, Any]] = []
-    ds_g = load_dataset("openai/gsm8k", "main", split="train")
-    for idx, ex in enumerate(ds_g):
-        prob = str(ex.get("question") or "").strip()
-        ans_raw = str(ex.get("answer") or "")
-        if "####" not in ans_raw:
-            continue
-        gold = ans_raw.rsplit("####", 1)[1].strip().replace(",", "")
-        if not prob or not gold or decon.is_contaminated(prob):
-            continue
-        gsm_candidates.append({
-            "id": f"gsm8k_tr_{idx}",
-            "domain": "gsm8k_hard",
-            "problem": prob,
-            "gold": gold,
-            "extra": {"ans_len": len(ans_raw)},
-        })
-    gsm_candidates.sort(key=lambda r: -r["extra"]["ans_len"])
-    gsm_top = gsm_candidates[:600]
-    rng.shuffle(gsm_top)
-    rows.extend(gsm_top[:300])
-
-    # Final hard decontamination audit
+    # Final hard decontamination audit (gsm8k_hard removed in Option B due to 6/6 zero-variance skips on 14B)
     overlap_after = sum(1 for r in rows if decon.is_contaminated(r["problem"]))
     assert overlap_after == 0, f"Decontamination failed: overlap_after={overlap_after}"
     rng.shuffle(rows)
@@ -247,18 +224,17 @@ def step_b_build_pool(seed: int = 20261224) -> None:
     counts = {
         "hard_math": sum(1 for r in rows if r["domain"] == "hard_math"),
         "python_code": sum(1 for r in rows if r["domain"] == "python_code"),
-        "gsm8k_hard": sum(1 for r in rows if r["domain"] == "gsm8k_hard"),
         "overlap_after": overlap_after,
     }
     print(f"[POOL DONE] {counts} -> {POOL_PATH}", flush=True)
-    write_status(f"STEP_B_DONE pool math={counts['hard_math']} code={counts['python_code']} gsm={counts['gsm8k_hard']} ovlp=0")
+    write_status(f"STEP_B_DONE pool_v2 math={counts['hard_math']} code={counts['python_code']} ovlp=0")
 
 
 def step_c_run_rlvr() -> None:
     if (CATRLVR_MERGED / "config.json").exists() and any(CATRLVR_MERGED.glob("*.safetensors")):
         write_status("STEP_C reuse existing /tmp/axyndra_14b_catrlvr_merged")
         return
-    write_status("STEP_C launching 60u DAPO/GRPO Thinking RLVR on A100-80GB")
+    write_status("STEP_C launching 30u sweet-spot DAPO/GRPO Thinking RLVR (G=4, 1536t) on A100-80GB")
     env = os.environ.copy()
     env["PYTHONPATH"] = str(REPO_ROOT)
     env["PYTHONIOENCODING"] = "utf-8"
@@ -270,18 +246,18 @@ def step_c_run_rlvr() -> None:
         "--expected-gpu", "A100",
         "--out-dir", str(RLVR_OUT),
         "--export-dir", str(CATRLVR_MERGED),
-        "--target-updates", "60",
-        "--max-attempts", "180",
-        "--group-size", "6",
-        "--rollout-batch-size", "6",
-        "--max-new-tokens", "2048",
-        "--sweet-spot-tokens", "1200",
+        "--target-updates", "30",
+        "--max-attempts", "90",
+        "--group-size", "4",
+        "--rollout-batch-size", "4",
+        "--max-new-tokens", "1536",
+        "--sweet-spot-tokens", "960",
         "--lora-r", "16",
         "--lora-alpha", "32.0",
         "--lr", "1.0e-5",
         "--beta-kl", "0.04",
         "--beta-anchor", "0.5",
-        "--eval-every", "30",
+        "--eval-every", "15",
         "--max-heldout-kl", "0.05",
         "--seed", "20261224",
     ]

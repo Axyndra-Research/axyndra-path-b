@@ -346,6 +346,17 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
 - **Resource Limit:** Spark RTX 3090 (`device=0`, `vllm/vllm-openai:v0.27.1-aarch64`, isolated from GB10 `device=1`).
 - **Decision Gate:** Record exact paired `8K` vs `4K` scores and delta vs `Base-4B` for Paper #9 / Model Card updates.
 
+### `PB-R2-TIER1-8192-3090` Results (Spark RTX 3090 `device=0`, `vLLM` BF16, `seed=20261224`) — **PASS (`+26 / +3.38 pp` & `1.61×` Faster!)**
+- **Overall (`n=770`, `gpqa_diamond` + `hmmt_feb_2025` + `humaneval_plus` + `mbpp_plus`):**
+  - `Qwen/Qwen3-4B` (Base, `4,121.87s`): **`468/770 (60.78%)`** | total output tokens: `2,903,458` (`3,770.7` mean)
+  - **`Axyndra-4B-R2-Soup` (`2,552.62s` — `1.61×` faster!):** **`494/770 (64.16%, +26 / +3.38 pp)`** | total output tokens: **`1,954,446` (`-32.7%`!)**
+- **Per-Suite Breakdown (`8K` Paired):**
+  - **`GPQA Diamond` (`n=198`):** `Base 61 (30.81%, 6,630.2t)` → **`Axyndra-4B-R2 85 (42.93%, 4,566.4t)`** (**`+24 / +12.12 pp`, `-31.1%` tokens!**)
+  - **`HMMT Feb 2025` (`n=30`):** `Base 2 (6.67%, 7,940.4t)` → **`Axyndra-4B-R2 6 (20.00%, 7,267.6t)`** (**`+4 / +13.33 pp`, `3.0×` Base!**)
+  - **`HumanEval+` (`n=164`):** `Base 116 (70.73%, 3,311.2t)` → **`Axyndra-4B-R2 120 (73.17%, 1,936.9t)`** (**`+4 / +2.44 pp`, `-41.5%` tokens!**)
+  - **`MBPP+` (`n=378`):** `Base 289 (76.46%, 2,141.3t)` → `Axyndra-4B-R2 283 (74.87%, 1,361.4t)` *(honest `-6 / -1.59 pp`, while using **`-36.4%` fewer tokens**!)*
+- **Raw artifacts:** `results/PB-R2-BASE-4B-TIER1-8192.json`, `results/PB-R2-SOUP-4B-TIER1-8192.json`.
+
 ### `PB-R2-CAT-L050-4B-QUICK-4090` (Local RTX 4090 `CUDA_VISIBLE_DEVICES=1`, HF BF16) — Preregistered (2026-12-24)
 - **Hypothesis:** Apples-to-apples `nothink_512` + `think_2048` (`n=210` each) evaluation on `exports/Axyndra-4B-R2-Cat-L050` completes the Round-2 3-model quick-eval matrix alongside `R2-Soup` and `R2-CatRLVR`.
 - **Controls:** `PB-R2-SOUP-4B-QUICK-4090.json`, `PB-R2-CATRLVR-4B-QUICK.json`, `Base-4B`.
@@ -373,3 +384,4 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
 - **Decontamination:** Exact normalized + 13-gram word-overlap decontamination against ALL `/content/repo/data/eval_suites/*.json` (`overlap_after == 0`).
 - **Resource Limit:** Colab Pro+ `NVIDIA A100-SXM4-80GB` (`$0.00` extra spend; NO secrets/tokens in Colab).
 - **Decision Gate:** Compare `CatRLVR-14B` and `Soup-14B` vs `L050` (`812`), `14B-SFT` (`891`), and `Axyndra-4B-R2` (`933`) on exact paired `n=1,200` `vLLM` BF16 math confirmation.
+- **Pacing Amendment (2026-12-24, Option B approved by owner):** Initial `60u / G=6 / 2048t` launch reached `5/60` updates in `1h 10m 41s` (`25.0%` active rate: `gsm8k_hard` mostly 6/6 pass, long `olympiads` mostly 6/6 trunc at `2048t`, projecting ~12–13h / risk of Colab cutoff). Earlier 5-update logs preserved in `/content/axyndra_14b_r2/rlvr_out`. Relaunched cleanly into `rlvr_out_v2` / `rlvr_pool_v2_sweetspot.jsonl` with **sweet-spot high-variance pool** (`NuminaMath` `math`/`amc_aime`/`orca_math` with `len(sol) <= 2400`, `n=1,200` + `MBPP full train`, up to `n=374`; `gsm8k_hard` & `olympiads` dropped; `overlap_after == 0`), **`30` updates**, **`G=4`**, **`max_new_tokens=1536`**, **`sweet_spot=960`**, **`eval_every=15`** (`~2.5–3h`, `~35 CUs`).
