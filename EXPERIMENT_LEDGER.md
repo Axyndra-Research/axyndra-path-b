@@ -339,3 +339,37 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
   - **`λ=0.75 ★`:** `WT2 4K=15.2689 (-3.30%) | 16K=8.4353 (-2.60%) | chat_nll=1.78589 | mean_kl=0.112319 | heldout_nll=1.16921 (ppl 3.2194)`
   - `λ=1.00`: `WT2 4K=15.1477 (-4.07%) | 16K=8.4075 (-2.92%) | chat_nll=1.44620 | mean_kl=0.217117 | heldout_nll=1.13234 (ppl 3.1029)`
 - **Decision Gate:** **PASS** (`WT2` improved `-2.4%..-3.3%`, `mean_kl < 0.20` at both `0.50` & `0.75`, held-out NLL `-0.363` at `λ=0.75`). Advancing directly to `PB-R2-CAT-14B-CONFIRM-N600` (`L075` & `L050`, `4K` + `8K`) on Colab `A100-80GB`.
+
+### `PB-R2-TIER1-8192-3090` (Spark RTX 3090 `device=0`, `vLLM`) — Preregistered (2026-12-24)
+- **Hypothesis:** Giving `Axyndra-4B-R2` (`exports/Axyndra-4B-R2-Soup`) an `8,192`-token thinking budget removes `4K` truncation (where `GPQA` averaged `3,128t`) and widens its advantage over untouched `Base Qwen/Qwen3-4B` on the 4 hardest Tier 1 suites (`gpqa_diamond` [198], `hmmt_feb_2025` [30], `humaneval_plus` [164], `mbpp_plus` [378] = `770` items each).
+- **Controls:** Exact paired untouched `Base Qwen/Qwen3-4B` under identical `vLLM` BF16 `max_new_tokens=8192`, `seed=20261224`.
+- **Resource Limit:** Spark RTX 3090 (`device=0`, `vllm/vllm-openai:v0.27.1-aarch64`, isolated from GB10 `device=1`).
+- **Decision Gate:** Record exact paired `8K` vs `4K` scores and delta vs `Base-4B` for Paper #9 / Model Card updates.
+
+### `PB-R2-CAT-L050-4B-QUICK-4090` (Local RTX 4090 `CUDA_VISIBLE_DEVICES=1`, HF BF16) — Preregistered (2026-12-24)
+- **Hypothesis:** Apples-to-apples `nothink_512` + `think_2048` (`n=210` each) evaluation on `exports/Axyndra-4B-R2-Cat-L050` completes the Round-2 3-model quick-eval matrix alongside `R2-Soup` and `R2-CatRLVR`.
+- **Controls:** `PB-R2-SOUP-4B-QUICK-4090.json`, `PB-R2-CATRLVR-4B-QUICK.json`, `Base-4B`.
+- **Resource Limit:** Local RTX 4090 (`CUDA_VISIBLE_DEVICES=1`, never touching Laptop RTX 4060 `index 0`).
+- **Decision Gate:** Record exact `nothink_512` & `think_2048` scores and mean token counts.
+
+### `PB-R2-CAT-L050-4B-QUICK-4090` Results (Local RTX 4090) — **DONE (`2,641.05s`)**
+- `nothink_512`: **`110/210 (52.4%)`** (`MATH 10/30`, `AIME24 0/30`, `AMC23 5/40`, **`GSM8K 49/50 [98.0%]`**, `MBPP 15/25`, **`HE 31/35 [88.6%]`**)
+- `think_2048`: `124/210 (59.0%)` (`MATH 13/30 [1,686.9t]`, `AIME24 0/30 [trunc=30]`, `AMC23 12/40 [trunc=28]`, **`GSM8K 49/50 [98.0%]`**, `MBPP 21/25`, `HE 29/35`)
+- **Matrix Summary (`think_2048`):** `R2-Cat-L050 124` < `R2-Soup 131` < `R2-CatRLVR 147` (honest short-budget trade-off; completes all 3 Round-2 `4B` quick evals).
+
+### `PB-R2-CAT-14B-CONFIRM-N600` Results (Colab `A100-SXM4-80GB`, `vLLM` BF16, `5,942s`) — **PASS (`L050 ★ +44 vs Base-14B`)**
+- **`L050 ★` (`λ=0.50`, ZERO RLVR, `OpenFrontier-10K` only):**
+  - `confirm_think_4096`: **`338/600 (56.33%, +25 vs Base 313)`** (`MATH-500 318/500`, `AIME25 2/30`, `AIME24 2/30`, `AMC23 16/40`)
+  - `confirm_think_8192`: **`474/600 (79.00%, +19 vs Base 455)`** (**`MATH-500 425/500 [85.0%, +13]`**, **`AIME25 8/30 [26.7%, +1]`**, `AIME24 10/30 [33.3%]`, **`AMC23 31/40 [77.5%, +6]`**)
+  - **Combined `n=1,200`: `812/1,200 (67.67%, +44 / +3.67 pp vs Base-14B 768)`** | `WT2 4K=15.41 (-2.42%)` | `16K=8.49 (-1.97%)` | `mean_kl=0.0461`.
+- **`L075` (`λ=0.75`, honest negative @ `8K`):** `4K=365/600 (60.83%)` + `8K=360/600 (60.00%)` = `725/1,200 (60.42%)` — greedy `temp=0` repetition loop overshoot (`MATH-500` trunc stuck at `21.8%` at 8K despite `WT2 4K=15.27`, `mean_kl=0.112`).
+
+---
+
+## `PB-R2-CATRLVR-14B` & `PB-R2-SOUP-14B` — Adaptive-Budget Thinking RLVR on `L050` (2026-12-24, Preregistered)
+
+- **Hypothesis:** Applying `60` DAPO/GRPO adaptive-budget Verifier RLVR updates (`path_b.train.thinking_grpo`, `G=6`, `max_new_tokens=2048`, `sweet_spot=1200`, `lora_r=16`, `lr=1e-5`, `beta_kl=0.04`, `beta_anchor=0.5`) on top of `PB-R2-CAT-14B-L050` (`812/1,200`) on Colab `A100-SXM4-80GB` + a `0.5/0.5` linear weight soup (`0.5 * L050 + 0.5 * CatRLVR-14B`) breaks 4K truncation, surpasses `14B-SFT` (`891/1,200`), and sets a new all-time Axyndra 14B flagship while keeping `chat KL <= 0.05`.
+- **Controls:** `Base-14B` (`768/1,200`), `PB-R2-CAT-14B-L050` (`812/1,200`), `14B-SFT` (`891/1,200`), `Axyndra-4B-R2` (`933/1,200`).
+- **Decontamination:** Exact normalized + 13-gram word-overlap decontamination against ALL `/content/repo/data/eval_suites/*.json` (`overlap_after == 0`).
+- **Resource Limit:** Colab Pro+ `NVIDIA A100-SXM4-80GB` (`$0.00` extra spend; NO secrets/tokens in Colab).
+- **Decision Gate:** Compare `CatRLVR-14B` and `Soup-14B` vs `L050` (`812`), `14B-SFT` (`891`), and `Axyndra-4B-R2` (`933`) on exact paired `n=1,200` `vLLM` BF16 math confirmation.
