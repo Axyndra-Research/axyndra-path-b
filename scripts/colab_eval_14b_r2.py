@@ -41,26 +41,41 @@ def write_status(msg: str) -> None:
     print(f"EVAL_STATUS: {line}", flush=True)
 
 
+def _extract_gold_answer(row: dict[str, Any]) -> str:
+    import re as _re
+
+    ans = str(row.get("answer") or "").strip()
+    if ans:
+        return ans
+    sol = str(row.get("solution") or "").strip()
+    if sol:
+        m = list(_re.finditer(r"\\boxed\{([^{}]+)\}", sol))
+        if m:
+            return m[-1].group(1).strip()
+        return sol
+    return ""
+
+
 def load_suites() -> dict[str, list[dict[str, Any]]]:
     from datasets import load_dataset
 
     specs = [
-        ("math500_all", "HuggingFaceH4/MATH-500", "test"),
-        ("aime2025", "math-ai/aime25", "test"),
-        ("aime2024", "math-ai/aime24", "test"),
-        ("amc2023", "math-ai/amc23", "test"),
+        ("math500_all", "HuggingFaceH4/MATH-500", "test", 500),
+        ("aime2025", "math-ai/aime25", "test", 30),
+        ("aime2024", "math-ai/aime24", "test", 30),
+        ("amc2023", "math-ai/amc23", "test", 40),
     ]
     suites: dict[str, list[dict[str, Any]]] = {}
-    for name, repo, split in specs:
+    for name, repo, split, exp_n in specs:
         ds = load_dataset(repo, split=split)
         rows: list[dict[str, Any]] = []
         for idx, row in enumerate(ds):
             prob = str(row.get("problem") or row.get("question") or "").strip()
-            ans = str(row.get("answer") or "").strip()
+            ans = _extract_gold_answer(row)
             rid = str(row.get("unique_id") or row.get("id") or f"{name}_{idx}")
             if prob and ans:
                 rows.append({"id": rid, "problem": prob, "answer": ans})
-        assert len(rows) > 0, f"Suite {name} ({repo}) loaded 0 rows"
+        assert len(rows) == exp_n, f"Suite {name} ({repo}) loaded {len(rows)} rows, expected {exp_n}"
         suites[name] = rows
     print("[SUITES]", {k: len(v) for k, v in suites.items()}, flush=True)
     return suites
