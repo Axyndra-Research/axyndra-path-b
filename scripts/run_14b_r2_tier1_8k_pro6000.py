@@ -440,6 +440,7 @@ def save_report(report: dict[str, Any]) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--backend", default="vllm", choices=["hf", "vllm"])
+    ap.add_argument("--vllm-attn-backend", default="TRITON_ATTN")
     ap.add_argument("--fresh", action="store_true")
     args = ap.parse_args()
 
@@ -500,9 +501,10 @@ def main() -> int:
             gpu_memory_utilization=0.88,
             enable_lora=True,
             max_lora_rank=32,
+            attention_config={"backend": args.vllm_attn_backend},
             seed=SEED,
         )
-        print(f"[VLLM LOADED] {MODEL_ID} (enable_lora=True, max_lora_rank=32, max_model_len=10240)", flush=True)
+        print(f"[VLLM LOADED] {MODEL_ID} (attn={args.vllm_attn_backend}, enable_lora=True, max_lora_rank=32, max_model_len=10240)", flush=True)
 
         # 3. Model 1: Base Qwen3-14B
         for s in SUITE_ORDER:
