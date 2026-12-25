@@ -168,6 +168,8 @@ class DualLoRALinear(nn.Module):
             self.cat_active, self.task_active = True, True
             self.cat_A.requires_grad_(False)
             self.cat_B.requires_grad_(False)
+            self.cat_A.grad = None
+            self.cat_B.grad = None
             self.task_A.requires_grad_(True)
             self.task_B.requires_grad_(True)
         elif phase == "transplant":
@@ -437,41 +439,68 @@ def main() -> int:
     print(f"[DUAL LORA] Wrapped {len(mods)} language modules", flush=True)
     assert len(mods) == 100, f"Expected 100 wrapped language modules (PC-E008 parity), got {len(mods)}"
 
-    # Load datasets
-    cat_chunks = load_catalyst_chunks(tok, CAT_STEPS * CAT_ACCUM, CAT_SEQ_LEN)
-    swe_examples = load_swe_examples(tok, TASK_STEPS * TASK_ACCUM, TASK_MAX_LEN)
+    # Load datasets (cache curated SWE examples to Drive for instant reuse)
+    swe_cache = VAULT_DIR / "swe_600_tokenized.pt"
+    cat_cache = VAULT_DIR / "cat_fineweb_r16_s100.pt"
+    if swe_cache.exists():
+        swe_examples = torch.load(swe_cache, weights_only=False)
+        print(f"[SWE CACHE HIT] Loaded {len(swe_examples)} curated examples from {swe_cache}", flush=True)
+    else:
+        swe_examples = load_swe_examples(tok, TASK_STEPS * TASK_ACCUM, TASK_MAX_LEN)
+        torch.save(swe_examples, swe_cache)
     wt2_blocks = build_wt2_blocks(tok, n_blocks=4, seq_len=1024)
 
-    # Phase A: FineWeb-Edu Catalyst
+    # Phase A: FineWeb-Edu Catalyst (cached to Drive for instant reuse)
     t_a = time.perf_counter()
-    for m in mods:
-        m.set_phase("catalyst")
-    cat_params = [p for m in mods for p in (m.cat_A, m.cat_B)]
-    opt_a = torch.optim.AdamW(cat_params, lr=CAT_LR, weight_decay=WD)
-    model.train()
-    cat_losses: list[float] = []
-    for step in range(CAT_STEPS):
-        lr = cosine_lr(step, CAT_STEPS, CAT_LR, warmup=8)
-        for pg in opt_a.param_groups:
-            pg["lr"] = lr
+    if cat_cache.exists():
+        ck = torch.load(cat_cache, map_location=dev, weights_only=False)
+        with torch.no_grad():
+            for m, fn in zip(mods, names):
+                m.cat_A.copy_(ck["state"][fn]["cat_A"].to(dev))
+                m.cat_B.copy_(ck["state"][fn]["cat_B"].to(dev))
+        cat_losses = ck.get("losses", [0.0])
+        print(f"[PHASE A CACHE HIT] Loaded catalyst from {cat_cache}", flush=True)
+    else:
+        cat_chunks = load_catalyst_chunks(tok, CAT_STEPS * CAT_ACCUM, CAT_SEQ_LEN)
+        for m in mods:
+            m.set_phase("catalyst")
+        cat_params = [p for m in mods for p in (m.cat_A, m.cat_B)]
+        opt_a = torch.optim.AdamW(cat_params, lr=CAT_LR, weight_decay=WD)
+        model.train()
+        cat_losses: list[float] = []
+        for step in range(CAT_STEPS):
+            lr = cosine_lr(step, CAT_STEPS, CAT_LR, warmup=8)
+            for pg in opt_a.param_groups:
+                pg["lr"] = lr
+            opt_a.zero_grad(set_to_none=True)
+            sl = 0.0
+            for acc in range(CAT_ACCUM):
+                ids = torch.tensor([cat_chunks[step * CAT_ACCUM + acc]], dtype=torch.long, device=dev)
+                loss = model(input_ids=ids, labels=ids, use_cache=False).loss / CAT_ACCUM
+                loss.backward()
+                sl += float(loss.item())
+            if step == 0:
+                t_nz = grad_nonzero_count(mods, "task")
+                c_nz = grad_nonzero_count(mods, "cat")
+                print(f"  [PHASE A ISOLATION] cat_grads_nz={c_nz} task_grads_nz={t_nz}", flush=True)
+                assert t_nz == 0, f"Task leaked grad in Phase A: {t_nz}"
+            torch.nn.utils.clip_grad_norm_(cat_params, 1.0)
+            opt_a.step()
+            cat_losses.append(round(sl, 5))
+            if (step + 1) % 25 == 0:
+                print(f"  [PHASE A] {step+1}/{CAT_STEPS} | loss={sl:.4f} | peak={torch.cuda.max_memory_allocated(0)/1e9:.1f}G", flush=True)
         opt_a.zero_grad(set_to_none=True)
-        sl = 0.0
-        for acc in range(CAT_ACCUM):
-            ids = torch.tensor([cat_chunks[step * CAT_ACCUM + acc]], dtype=torch.long, device=dev)
-            loss = model(input_ids=ids, labels=ids, use_cache=False).loss / CAT_ACCUM
-            loss.backward()
-            sl += float(loss.item())
-        if step == 0:
-            t_nz = grad_nonzero_count(mods, "task")
-            c_nz = grad_nonzero_count(mods, "cat")
-            print(f"  [PHASE A ISOLATION] cat_grads_nz={c_nz} task_grads_nz={t_nz}", flush=True)
-            assert t_nz == 0, f"Task leaked grad in Phase A: {t_nz}"
-        torch.nn.utils.clip_grad_norm_(cat_params, 1.0)
-        opt_a.step()
-        cat_losses.append(round(sl, 5))
-        if (step + 1) % 25 == 0:
-            print(f"  [PHASE A] {step+1}/{CAT_STEPS} | loss={sl:.4f} | peak={torch.cuda.max_memory_allocated(0)/1e9:.1f}G", flush=True)
-    del opt_a
+        del opt_a
+        torch.save(
+            {
+                "state": {fn: {"cat_A": m.cat_A.detach().cpu(), "cat_B": m.cat_B.detach().cpu()} for m, fn in zip(mods, names)},
+                "losses": cat_losses,
+            },
+            cat_cache,
+        )
+        print(f"  [PHASE A SAVED] -> {cat_cache}", flush=True)
+    # Explicitly clear all grads across both branches before Phase B
+    model.zero_grad(set_to_none=True)
     gc.collect()
     torch.cuda.empty_cache()
     phase_a_sec = round(time.perf_counter() - t_a, 1)
