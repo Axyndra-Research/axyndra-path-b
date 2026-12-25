@@ -441,6 +441,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--backend", default="vllm", choices=["hf", "vllm"])
     ap.add_argument("--vllm-attn-backend", default="TRITON_ATTN")
+    ap.add_argument("--lambdas", default="", help="Comma-separated sub-unit lambdas to sweep (e.g. '0.35,0.25').")
+    ap.add_argument("--mbpp-first", action="store_true", help="Run mbpp_plus first for fast over-compression diagnosis.")
     ap.add_argument("--fresh", action="store_true")
     args = ap.parse_args()
 
@@ -451,7 +453,9 @@ def main() -> int:
     gpu_name = torch.cuda.get_device_name(0)
     cc = torch.cuda.get_device_capability(0)
     vram_gb = round(torch.cuda.get_device_properties(0).total_memory / (1024 ** 3), 2)
-    print(f"[{RUN_ID}] backend={args.backend} | fresh={args.fresh} | GPU={gpu_name} | cc={cc} | vram={vram_gb} GiB | max_new={MAX_NEW_TOKENS}", flush=True)
+    lam_list = [float(x.strip()) for x in args.lambdas.split(",") if x.strip()] if args.lambdas.strip() else [LAM]
+    suite_order = (["mbpp_plus"] + [s for s in SUITE_ORDER if s != "mbpp_plus"]) if args.mbpp_first else list(SUITE_ORDER)
+    print(f"[{RUN_ID}] backend={args.backend} | fresh={args.fresh} | lambdas={lam_list} | suites={suite_order} | GPU={gpu_name} | cc={cc} | vram={vram_gb} GiB | max_new={MAX_NEW_TOKENS}", flush=True)
 
     # 1. Unzip release bundle
     if not RELEASE_DIR.exists() or not (RELEASE_DIR / "adapters" / "lam_1p00" / "adapter_model.safetensors").exists():
@@ -461,7 +465,13 @@ def main() -> int:
         print(f"[UNZIP OK] -> {RELEASE_DIR}", flush=True)
 
     src_adapter = RELEASE_DIR / "adapters" / "lam_1p00"
-    export_meta = export_l050_peft(src_adapter, LORA_L050_OUT, lam=LAM)
+    lora_exports: dict[float, tuple[str, Path, dict[str, Any]]] = {}
+    for lv in lam_list:
+        ltag = f"l{int(round(lv * 100)):03d}"
+        mkey = f"axyndra_14b_r2_{ltag}"
+        out_dir = DRIVE_ROOT / f"Axyndra-14B-R2-LoRA-L{int(round(lv * 100)):03d}"
+        emeta = export_l050_peft(src_adapter, out_dir, lam=lv)
+        lora_exports[lv] = (mkey, out_dir, emeta)
 
     # Load or initialize resumable report
     if OUT_JSON.exists() and not args.fresh:
@@ -476,10 +486,15 @@ def main() -> int:
             "max_new_tokens": MAX_NEW_TOKENS,
             "seed": SEED,
             "gpu": {"name": gpu_name, "cc": list(cc), "vram_gib": vram_gb},
-            "export_l050": export_meta,
-            "models": {"base_qwen3_14b": {}, "axyndra_14b_r2_l050": {}},
+            "export_l050": lora_exports.get(0.5, next(iter(lora_exports.values())))[2],
+            "models": {"base_qwen3_14b": {}},
         }
-        save_report(report)
+    report.setdefault("models", {}).setdefault("base_qwen3_14b", {})
+    report.setdefault("exports", {})
+    for lv, (mkey, _, emeta) in lora_exports.items():
+        report["models"].setdefault(mkey, {})
+        report["exports"][mkey] = emeta
+    save_report(report)
 
     suites_data = load_tier1_suites()
     print(f"[SUITES LOADED] { {k: len(v) for k, v in suites_data.items()} }", flush=True)
@@ -500,28 +515,31 @@ def main() -> int:
             max_model_len=10240,
             gpu_memory_utilization=0.88,
             enable_lora=True,
+            max_loras=max(1, len(lam_list)),
             max_lora_rank=32,
             attention_config={"backend": args.vllm_attn_backend},
             seed=SEED,
         )
-        print(f"[VLLM LOADED] {MODEL_ID} (attn={args.vllm_attn_backend}, enable_lora=True, max_lora_rank=32, max_model_len=10240)", flush=True)
+        print(f"[VLLM LOADED] {MODEL_ID} (attn={args.vllm_attn_backend}, enable_lora=True, max_loras={max(1, len(lam_list))}, max_lora_rank=32, max_model_len=10240)", flush=True)
 
-        # 3. Model 1: Base Qwen3-14B
-        for s in SUITE_ORDER:
+        # 3. Model 1: Base Qwen3-14B (skipped if already present on resume)
+        for s in suite_order:
             if s in report["models"]["base_qwen3_14b"]:
                 print(f"[SKIP DONE] base_qwen3_14b {s}", flush=True)
                 continue
             report["models"]["base_qwen3_14b"][s] = eval_suite_vllm(llm, tok, s, suites_data[s], "base_qwen3_14b", lora_request=None)
             save_report(report)
 
-        # 4. Model 2: Axyndra-14B-R2 (L050) via pre-scaled PEFT LoRA
-        lora_req = LoRARequest("axyndra_14b_r2_l050", 1, str(LORA_L050_OUT))
-        for s in SUITE_ORDER:
-            if s in report["models"]["axyndra_14b_r2_l050"]:
-                print(f"[SKIP DONE] axyndra_14b_r2_l050 {s}", flush=True)
-                continue
-            report["models"]["axyndra_14b_r2_l050"][s] = eval_suite_vllm(llm, tok, s, suites_data[s], "axyndra_14b_r2_l050", lora_request=lora_req)
-            save_report(report)
+        # 4. Evaluate each requested lambda via pre-scaled PEFT LoRA
+        for idx, lv in enumerate(lam_list, start=1):
+            mkey, out_dir, _ = lora_exports[lv]
+            lora_req = LoRARequest(mkey, idx, str(out_dir))
+            for s in suite_order:
+                if s in report["models"][mkey]:
+                    print(f"[SKIP DONE] {mkey} {s}", flush=True)
+                    continue
+                report["models"][mkey][s] = eval_suite_vllm(llm, tok, s, suites_data[s], mkey, lora_request=lora_req)
+                save_report(report)
     else:
         from transformers import AutoModelForCausalLM
 
@@ -535,63 +553,52 @@ def main() -> int:
         print(f"[MODEL LOADED] {MODEL_ID} | alloc={torch.cuda.memory_allocated(0)/(1024**3):.2f} GiB", flush=True)
 
         # 3. Model 1: Base Qwen3-14B
-        for s in SUITE_ORDER:
+        for s in suite_order:
             if s in report["models"]["base_qwen3_14b"]:
                 print(f"[SKIP DONE] base_qwen3_14b {s}", flush=True)
                 continue
             report["models"]["base_qwen3_14b"][s] = eval_suite(model, tok, s, suites_data[s], SUITE_BS[s], "base_qwen3_14b")
             save_report(report)
 
-        # 4. In-place FP32 -> BF16 merge of 0.50 * adapters/lam_1p00
-        merge_info = merge_lora_inplace(model, src_adapter, lam=LAM)
+        # 4. In-place FP32 -> BF16 merge of first requested lambda
+        lv = lam_list[0]
+        mkey = lora_exports[lv][0]
+        merge_info = merge_lora_inplace(model, src_adapter, lam=lv)
         report["merge_info"] = merge_info
         save_report(report)
 
-        # 5. Model 2: Axyndra-14B-R2 (L050)
-        for s in SUITE_ORDER:
-            if s in report["models"]["axyndra_14b_r2_l050"]:
-                print(f"[SKIP DONE] axyndra_14b_r2_l050 {s}", flush=True)
+        for s in suite_order:
+            if s in report["models"][mkey]:
+                print(f"[SKIP DONE] {mkey} {s}", flush=True)
                 continue
-            report["models"]["axyndra_14b_r2_l050"][s] = eval_suite(model, tok, s, suites_data[s], SUITE_BS[s], "axyndra_14b_r2_l050")
+            report["models"][mkey][s] = eval_suite(model, tok, s, suites_data[s], SUITE_BS[s], mkey)
             save_report(report)
 
-    # 6. Compute aggregate paired comparison
-    agg: dict[str, Any] = {}
-    for m_key in ("base_qwen3_14b", "axyndra_14b_r2_l050"):
-        md = report["models"][m_key]
-        p_tot = sum(md[s]["passed"] for s in SUITE_ORDER)
-        n_tot = sum(md[s]["n"] for s in SUITE_ORDER)
-        t_tot = sum(md[s]["tokens_sum"] for s in SUITE_ORDER)
-        s_tot = sum(md[s]["elapsed_sec"] for s in SUITE_ORDER)
-        agg[m_key] = {
-            "passed": p_tot,
-            "n": n_tot,
-            "acc_pct": round(100.0 * p_tot / max(1, n_tot), 2),
-            "tokens_sum": t_tot,
-            "elapsed_sec": round(s_tot, 2),
-        }
-    deltas = {
-        s: {
-            "d_passed": report["models"]["axyndra_14b_r2_l050"][s]["passed"] - report["models"]["base_qwen3_14b"][s]["passed"],
-            "d_acc_pp": round(report["models"]["axyndra_14b_r2_l050"][s]["acc_pct"] - report["models"]["base_qwen3_14b"][s]["acc_pct"], 2),
-            "d_tok_pct": round(100.0 * (report["models"]["axyndra_14b_r2_l050"][s]["mean_tokens"] - report["models"]["base_qwen3_14b"][s]["mean_tokens"]) / max(1e-6, report["models"]["base_qwen3_14b"][s]["mean_tokens"]), 1),
-        }
-        for s in SUITE_ORDER
-    }
-    report["aggregate"] = agg
-    report["deltas"] = deltas
-    report["speedup_x"] = round(agg["base_qwen3_14b"]["elapsed_sec"] / max(1e-6, agg["axyndra_14b_r2_l050"]["elapsed_sec"]), 3)
+    # 6. Compute aggregate comparison table across all completed models
+    print(f"\n=== {RUN_ID} MULTI-LAMBDA SUMMARY ===", flush=True)
+    base_d = report["models"]["base_qwen3_14b"]
+    if all(s in base_d for s in SUITE_ORDER):
+        bp = sum(base_d[s]["passed"] for s in SUITE_ORDER)
+        bn = sum(base_d[s]["n"] for s in SUITE_ORDER)
+        bt = sum(base_d[s]["tokens_sum"] for s in SUITE_ORDER)
+        bs = sum(base_d[s]["elapsed_sec"] for s in SUITE_ORDER)
+        print(f"  {'base_qwen3_14b':22s} | {bp:3d}/{bn} ({100*bp/bn:5.2f}%) | tok={bt} | {bs:.1f}s", flush=True)
+        for mkey in sorted(k for k in report["models"] if k != "base_qwen3_14b"):
+            md = report["models"][mkey]
+            if not all(s in md for s in SUITE_ORDER):
+                continue
+            mp = sum(md[s]["passed"] for s in SUITE_ORDER)
+            mn = sum(md[s]["n"] for s in SUITE_ORDER)
+            mt = sum(md[s]["tokens_sum"] for s in SUITE_ORDER)
+            ms = sum(md[s]["elapsed_sec"] for s in SUITE_ORDER)
+            print(f"  {mkey:22s} | {mp:3d}/{mn} ({100*mp/mn:5.2f}%, {mp-bp:+d}) | tok={mt} ({100*(mt-bt)/bt:+.1f}%) | {ms:.1f}s ({bs/max(1e-6,ms):.3f}x)", flush=True)
+            for s in SUITE_ORDER:
+                b, r = base_d[s], md[s]
+                print(f"    {s:16s} | Base {b['passed']:3d}/{b['n']} ({b['mean_tokens']:6.1f}t) | {mkey} {r['passed']:3d}/{r['n']} ({r['mean_tokens']:6.1f}t) | {r['passed']-b['passed']:+d} ({100*(r['mean_tokens']-b['mean_tokens'])/max(1e-6,b['mean_tokens']):+.1f}% tok)", flush=True)
     report["total_sec"] = round(time.perf_counter() - t_all, 2)
     report["completed"] = True
     save_report(report)
-
-    print(f"\n=== {RUN_ID} SUMMARY ===", flush=True)
-    for s in SUITE_ORDER:
-        b, r = report["models"]["base_qwen3_14b"][s], report["models"]["axyndra_14b_r2_l050"][s]
-        d = deltas[s]
-        print(f"  {s:16s} | Base {b['passed']:3d}/{b['n']} ({b['acc_pct']:5.2f}%, {b['mean_tokens']:6.1f}t) | R2 {r['passed']:3d}/{r['n']} ({r['acc_pct']:5.2f}%, {r['mean_tokens']:6.1f}t) | {d['d_passed']:+d} ({d['d_acc_pp']:+.2f} pp, {d['d_tok_pct']:+.1f}% tok)", flush=True)
-    print(f"  TOTAL            | Base {agg['base_qwen3_14b']['passed']}/{agg['base_qwen3_14b']['n']} ({agg['base_qwen3_14b']['acc_pct']:.2f}%) | R2 {agg['axyndra_14b_r2_l050']['passed']}/{agg['axyndra_14b_r2_l050']['n']} ({agg['axyndra_14b_r2_l050']['acc_pct']:.2f}%) | speedup={report['speedup_x']}x", flush=True)
-    print("STAGE1_TIER1_ALL_DONE", flush=True)
+    print("STAGE1_SWEEP_ALL_DONE", flush=True)
     return 0
 
 
