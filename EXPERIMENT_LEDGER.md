@@ -319,3 +319,23 @@ Zero cloud spend (`$0.00`). Strict anti-leakage against sealed `split_manifest.j
 - **Hyperparams & Seed:** `seed=20261224`, BF16, SDPA, gradient checkpointing + chunked FP32 CE (`chunk_size=256`); Phase A: `100` steps × `grad_accum=8` × `bs=2` (`16,384` tok/step, `seq_len=1024`, `cat_r=64, cat_alpha=128, cat_lr=3e-5`); Phase B: `300` steps × `grad_accum=16` (`4,800` traces, `max_seq_len=2560`, `task_r=32, task_alpha=64, task_lr=1.5e-5, wd=0.01`, cosine schedule, assistant-only loss masking, `cat_grads_nonzero_max == 0`).
 - **Resource Limit:** User's included Colab Pro+ `NVIDIA A100-SXM4-80GB` (`$0.00` extra spend; NO secrets/tokens pasted into Colab).
 - **Decision Gate:** Single-load retention sweep (`λ ∈ {0.0, 0.50, 0.75, 1.00}`) passes `WT2 <= Base + 2%` and `mean_kl < 0.20` with held-out `OpenFrontier-10K` NLL improvement, advancing directly to `vLLM` BF16 `n=600` (`4K` + `8K`) confirmation on the A100-80GB.
+
+### `PB-E010-EVAL-35B` Results (Spark GB10, Single-Load) — **DONE (`17,791.7s`)**
+- **`PB-E010-EVAL-35B-L075`** (`results/PB-E010-EVAL-35B-L075.json`, `λ=0.75`, `WT2 4K=12.2701`, `chat_nll=1.27406`, `mean_kl=0.107623`):
+  - `nothink_512`: **`132/210 (62.9%, +15 / +7.1 pp vs Base 117/210)`** (`MATH 17/30`, `AIME24 1/30`, `AMC23 13/40`, `GSM8K 48/50`, `MBPP 22/25`, `HE 31/35`)
+  - `think_2048`: `166/210 (79.0%)` (`MATH 23/30`, `AIME24 9/30`, `AMC23 27/40`, `GSM8K 49/50`, `MBPP 23/25`, **`HE 35/35 = 100.0%`**)
+  - `think_4096`: `65/100 (65.0%)` (`MATH 23/30`, `AIME24 12/30`, `AMC23 30/40`)
+- **`PB-E010-EVAL-35B-L050`** (`results/PB-E010-EVAL-35B-L050.json`, `λ=0.50`, **`WT2 4K=12.1927 [-0.23% BETTER vs Base 12.2208]`**, `chat_nll=1.38189`, `mean_kl=0.054438`):
+  - `nothink_512`: `125/210 (59.5%, +8 vs Base)` (`MATH 13/30`, `AIME24 1/30`, `AMC23 10/40`, `GSM8K 48/50`, `MBPP 21/25`, `HE 32/35`)
+  - `think_2048`: `169/210 (80.5%)` (`MATH 23/30`, `AIME24 11/30`, `AMC23 26/40`, **`GSM8K 49/50 [98.0%]`**, **`MBPP 25/25 [100.0%]`**, **`HE 35/35 [100.0%]`**)
+  - `think_4096`: `70/100 (70.0%, +5 vs L075)` (`MATH 23/30`, **`AIME24 16/30 [53.3%]`**, **`AMC23 31/40 [77.5%]`**)
+- **Scientific Note:** Monotonic recovery on deep math from `λ=0.75 → 0.50` while preserving `100.0% (60/60)` coding and improving `WT2 PPL`.
+
+### `PB-R2-CAT-14B` Results (Colab `A100-SXM4-80GB`, Native BF16) — **PASS (`1h 53m`, `peak=33.8 GiB`)**
+- **Training:** Phase A `100/100` steps (`1,184s`, `cat_dw=4.1739`), Phase B `300/300` steps (`OpenFrontier-10K`, `loss 1.4021 → 0.8914`, `cat_grads_nonzero_max=0`), released `/content/axyndra_14b_r2_release.zip` (`86M`).
+- **Phase C Single-Load Sweep (`112,068` unseen `OpenFrontier-10K` held-out tokens):**
+  - `λ=0.00 (Base-14B)`: `WT2 4K=15.7904 | 16K=8.6608 | chat_nll=2.97064 | heldout_nll=1.53205 (ppl 4.6276)`
+  - `λ=0.50`: `WT2 4K=15.4088 (-2.42%) | 16K=8.4902 (-1.97%) | chat_nll=2.20980 | mean_kl=0.046102 | heldout_nll=1.24153 (ppl 3.4609)`
+  - **`λ=0.75 ★`:** `WT2 4K=15.2689 (-3.30%) | 16K=8.4353 (-2.60%) | chat_nll=1.78589 | mean_kl=0.112319 | heldout_nll=1.16921 (ppl 3.2194)`
+  - `λ=1.00`: `WT2 4K=15.1477 (-4.07%) | 16K=8.4075 (-2.92%) | chat_nll=1.44620 | mean_kl=0.217117 | heldout_nll=1.13234 (ppl 3.1029)`
+- **Decision Gate:** **PASS** (`WT2` improved `-2.4%..-3.3%`, `mean_kl < 0.20` at both `0.50` & `0.75`, held-out NLL `-0.363` at `λ=0.75`). Advancing directly to `PB-R2-CAT-14B-CONFIRM-N600` (`L075` & `L050`, `4K` + `8K`) on Colab `A100-80GB`.
