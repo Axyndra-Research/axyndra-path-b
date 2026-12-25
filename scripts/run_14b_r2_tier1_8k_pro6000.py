@@ -14,6 +14,7 @@ Runs on Colab NVIDIA RTX PRO 6000 Blackwell Server Edition (95.6 GB VRAM, PyTorc
 """
 from __future__ import annotations
 
+import argparse
 import gc
 import hashlib
 import json
@@ -29,7 +30,7 @@ from typing import Any
 
 import torch
 from safetensors.torch import load_file, save_file
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoTokenizer
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
@@ -367,12 +368,81 @@ def load_tier1_suites() -> dict[str, list[dict[str, Any]]]:
     }
 
 
+@torch.no_grad()
+def eval_suite_vllm(
+    llm: Any,
+    tok: Any,
+    suite: str,
+    rows: list[dict[str, Any]],
+    label: str,
+    lora_request: Any = None,
+) -> dict[str, Any]:
+    from vllm import SamplingParams
+    from vllm.inputs import TokensPrompt
+
+    t0 = time.perf_counter()
+    prompt_txts: list[str] = []
+    token_prompts: list[Any] = []
+    for r in rows:
+        u_msg = build_prompt(suite, r)
+        p_txt = tok.apply_chat_template(
+            [{"role": "user", "content": u_msg}],
+            tokenize=False,
+            add_generation_prompt=True,
+            enable_thinking=True,
+        )
+        ids = tok(p_txt, add_special_tokens=False)["input_ids"]
+        prompt_txts.append(p_txt)
+        token_prompts.append(TokensPrompt(prompt_token_ids=ids))
+
+    sp = SamplingParams(temperature=0.0, max_tokens=MAX_NEW_TOKENS, seed=SEED, skip_special_tokens=False)
+    outs = llm.generate(token_prompts, sp, lora_request=lora_request, use_tqdm=False)
+
+    eos_id = tok.eos_token_id
+    passed, tok_sum, truncs = 0, 0, 0
+    for p_txt, row, o in zip(prompt_txts, rows, outs):
+        out0 = o.outputs[0]
+        g_ids = list(out0.token_ids)
+        n_tok = len(g_ids)
+        trunc = (out0.finish_reason == "length") or (n_tok >= MAX_NEW_TOKENS and eos_id not in g_ids)
+        raw = out0.text
+        for sp_tok in ("<|im_end|>", "<|endoftext|>", "<|end_of_text|>"):
+            raw = raw.replace(sp_tok, "")
+        if p_txt.endswith("<think>\n") and not raw.lstrip().startswith("<think>"):
+            raw = "<think>\n" + raw
+        if score_item(suite, row, raw):
+            passed += 1
+        tok_sum += n_tok
+        truncs += int(trunc)
+
+    dt = round(time.perf_counter() - t0, 2)
+    n = len(rows)
+    res = {
+        "n": n,
+        "passed": passed,
+        "acc": round(passed / max(1, n), 4),
+        "acc_pct": round(100.0 * passed / max(1, n), 2),
+        "tokens_sum": tok_sum,
+        "mean_tokens": round(tok_sum / max(1, n), 1),
+        "truncated": truncs,
+        "elapsed_sec": dt,
+        "tok_per_s": round(tok_sum / max(1e-6, dt), 1),
+    }
+    print(f"[SUITE DONE] {label} {suite}: {passed}/{n} ({res['acc_pct']}%) | mean_tok={res['mean_tokens']} | trunc={truncs} | {dt}s ({res['tok_per_s']} tok/s)", flush=True)
+    return res
+
+
 def save_report(report: dict[str, Any]) -> None:
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--backend", default="vllm", choices=["hf", "vllm"])
+    ap.add_argument("--fresh", action="store_true")
+    args = ap.parse_args()
+
     t_all = time.perf_counter()
     seed_everything(SEED)
     torch.backends.cuda.matmul.allow_tf32 = True
@@ -380,7 +450,7 @@ def main() -> int:
     gpu_name = torch.cuda.get_device_name(0)
     cc = torch.cuda.get_device_capability(0)
     vram_gb = round(torch.cuda.get_device_properties(0).total_memory / (1024 ** 3), 2)
-    print(f"[{RUN_ID}] GPU={gpu_name} | cc={cc} | vram={vram_gb} GiB | max_new={MAX_NEW_TOKENS}", flush=True)
+    print(f"[{RUN_ID}] backend={args.backend} | fresh={args.fresh} | GPU={gpu_name} | cc={cc} | vram={vram_gb} GiB | max_new={MAX_NEW_TOKENS}", flush=True)
 
     # 1. Unzip release bundle
     if not RELEASE_DIR.exists() or not (RELEASE_DIR / "adapters" / "lam_1p00" / "adapter_model.safetensors").exists():
@@ -393,12 +463,13 @@ def main() -> int:
     export_meta = export_l050_peft(src_adapter, LORA_L050_OUT, lam=LAM)
 
     # Load or initialize resumable report
-    if OUT_JSON.exists():
+    if OUT_JSON.exists() and not args.fresh:
         report = json.loads(OUT_JSON.read_text(encoding="utf-8"))
         print(f"[RESUME] Loaded existing report from {OUT_JSON}", flush=True)
     else:
         report = {
             "run_id": RUN_ID,
+            "backend": args.backend,
             "model": MODEL_ID,
             "lambda": LAM,
             "max_new_tokens": MAX_NEW_TOKENS,
@@ -412,40 +483,75 @@ def main() -> int:
     suites_data = load_tier1_suites()
     print(f"[SUITES LOADED] { {k: len(v) for k, v in suites_data.items()} }", flush=True)
 
-    # 2. Load Qwen/Qwen3-14B ONCE in BF16
+    # 2. Load Qwen/Qwen3-14B ONCE
     tok = AutoTokenizer.from_pretrained(MODEL_ID)
     tok.padding_side = "left"
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
-    model = AutoModelForCausalLM.from_pretrained(
-        MODEL_ID,
-        dtype=torch.bfloat16,
-        device_map="cuda:0",
-        attn_implementation="sdpa",
-    )
-    model.eval()
-    print(f"[MODEL LOADED] {MODEL_ID} | alloc={torch.cuda.memory_allocated(0)/(1024**3):.2f} GiB", flush=True)
 
-    # 3. Model 1: Base Qwen3-14B
-    for s in SUITE_ORDER:
-        if s in report["models"]["base_qwen3_14b"]:
-            print(f"[SKIP DONE] base_qwen3_14b {s}", flush=True)
-            continue
-        report["models"]["base_qwen3_14b"][s] = eval_suite(model, tok, s, suites_data[s], SUITE_BS[s], "base_qwen3_14b")
+    if args.backend == "vllm":
+        from vllm import LLM
+        from vllm.lora.request import LoRARequest
+
+        llm = LLM(
+            model=MODEL_ID,
+            dtype="bfloat16",
+            max_model_len=10240,
+            gpu_memory_utilization=0.88,
+            enable_lora=True,
+            max_lora_rank=32,
+            seed=SEED,
+        )
+        print(f"[VLLM LOADED] {MODEL_ID} (enable_lora=True, max_lora_rank=32, max_model_len=10240)", flush=True)
+
+        # 3. Model 1: Base Qwen3-14B
+        for s in SUITE_ORDER:
+            if s in report["models"]["base_qwen3_14b"]:
+                print(f"[SKIP DONE] base_qwen3_14b {s}", flush=True)
+                continue
+            report["models"]["base_qwen3_14b"][s] = eval_suite_vllm(llm, tok, s, suites_data[s], "base_qwen3_14b", lora_request=None)
+            save_report(report)
+
+        # 4. Model 2: Axyndra-14B-R2 (L050) via pre-scaled PEFT LoRA
+        lora_req = LoRARequest("axyndra_14b_r2_l050", 1, str(LORA_L050_OUT))
+        for s in SUITE_ORDER:
+            if s in report["models"]["axyndra_14b_r2_l050"]:
+                print(f"[SKIP DONE] axyndra_14b_r2_l050 {s}", flush=True)
+                continue
+            report["models"]["axyndra_14b_r2_l050"][s] = eval_suite_vllm(llm, tok, s, suites_data[s], "axyndra_14b_r2_l050", lora_request=lora_req)
+            save_report(report)
+    else:
+        from transformers import AutoModelForCausalLM
+
+        model = AutoModelForCausalLM.from_pretrained(
+            MODEL_ID,
+            dtype=torch.bfloat16,
+            device_map="cuda:0",
+            attn_implementation="sdpa",
+        )
+        model.eval()
+        print(f"[MODEL LOADED] {MODEL_ID} | alloc={torch.cuda.memory_allocated(0)/(1024**3):.2f} GiB", flush=True)
+
+        # 3. Model 1: Base Qwen3-14B
+        for s in SUITE_ORDER:
+            if s in report["models"]["base_qwen3_14b"]:
+                print(f"[SKIP DONE] base_qwen3_14b {s}", flush=True)
+                continue
+            report["models"]["base_qwen3_14b"][s] = eval_suite(model, tok, s, suites_data[s], SUITE_BS[s], "base_qwen3_14b")
+            save_report(report)
+
+        # 4. In-place FP32 -> BF16 merge of 0.50 * adapters/lam_1p00
+        merge_info = merge_lora_inplace(model, src_adapter, lam=LAM)
+        report["merge_info"] = merge_info
         save_report(report)
 
-    # 4. In-place FP32 -> BF16 merge of 0.50 * adapters/lam_1p00
-    merge_info = merge_lora_inplace(model, src_adapter, lam=LAM)
-    report["merge_info"] = merge_info
-    save_report(report)
-
-    # 5. Model 2: Axyndra-14B-R2 (L050)
-    for s in SUITE_ORDER:
-        if s in report["models"]["axyndra_14b_r2_l050"]:
-            print(f"[SKIP DONE] axyndra_14b_r2_l050 {s}", flush=True)
-            continue
-        report["models"]["axyndra_14b_r2_l050"][s] = eval_suite(model, tok, s, suites_data[s], SUITE_BS[s], "axyndra_14b_r2_l050")
-        save_report(report)
+        # 5. Model 2: Axyndra-14B-R2 (L050)
+        for s in SUITE_ORDER:
+            if s in report["models"]["axyndra_14b_r2_l050"]:
+                print(f"[SKIP DONE] axyndra_14b_r2_l050 {s}", flush=True)
+                continue
+            report["models"]["axyndra_14b_r2_l050"][s] = eval_suite(model, tok, s, suites_data[s], SUITE_BS[s], "axyndra_14b_r2_l050")
+            save_report(report)
 
     # 6. Compute aggregate paired comparison
     agg: dict[str, Any] = {}
