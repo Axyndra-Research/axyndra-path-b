@@ -53,13 +53,15 @@ def eval_gsm_only(model, lm_head, tok, gsm_rows, dev, use_cache, tag: str) -> di
     for r in gsm_rows:
         p = e4.format_chat(
             tok,
-            f"Solve the following math problem step by step. Put your final numerical answer after '#### '.\n\n{r['problem']}",
+            f"Solve this math problem concisely step by step and end with `#### <number>`:\n\n{r['problem']}",
         )
         out, nt = e4.greedy_generate(model, lm_head, tok, p, dev, max_new=e4.MAX_NEW_TOKENS, use_cache=use_cache)
-        pred, ok = e4.grade_gsm8k(out, r["answer"])
+        gold = e4.extract_num(str(r["answer"]))
+        pred = e4.extract_num(out)
+        ok = e4.nums_equal(pred, gold)
         gsm_pass += int(ok)
         gsm_toks += nt
-        gsm_items.append({"id": r["id"], "ok": ok, "pred": pred, "tokens": nt})
+        gsm_items.append({"id": r["id"], "ok": ok, "gold": gold, "pred": pred, "tokens": nt})
     dt = round(time.perf_counter() - t0, 1)
     mean_tok = round(gsm_toks / max(1, len(gsm_rows)), 1)
     print(f"  [GSM30 {tag}] {gsm_pass}/{len(gsm_rows)} ({mean_tok:.1f}t) | {dt}s", flush=True)
